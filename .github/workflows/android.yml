@@ -1,0 +1,80 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "desktop/ui.html", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Copy UI
+        run: |
+          mkdir -p android/app/src/main/assets/ui
+          cp desktop/ui.html android/app/src/main/assets/ui/index.html
+
+      # مفتاح التوقيع الثابت (لو اتضاف في Settings → Secrets): بيخلّي التحديثات تتثبت فوق القديمة
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No ANDROID_KEYSTORE_B64 secret — signing with a temporary debug key."
+          fi
+
+      - name: Build APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: soundloader
+        run: gradle assembleRelease --stacktrace --no-daemon
+
+      - name: Name files
+        run: |
+          mkdir -p out
+          V=1.0.${{ github.run_number }}
+          cp android/app/build/outputs/apk/release/*arm64-v8a*.apk "out/SoundLoader-$V-arm64.apk"
+          cp android/app/build/outputs/apk/release/*armeabi-v7a*.apk "out/SoundLoader-$V-arm32.apk"
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoundLoader-android
+          path: out/*.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v1.0.${{ github.run_number }}
+          name: ساوند لودر للأندرويد 1.0.${{ github.run_number }}
+          body: |
+            **أي موبايل حديث:** نزّل ملف `arm64`.
+            **موبايل قديم:** لو `arm64` مارضيش يتثبت، نزّل `arm32`.
+
+            أول مرة هيطلب منك تسمح بتثبيت التطبيقات من المتصفح أو مدير الملفات — اسمحله.
+          files: out/*.apk
+          make_latest: true
