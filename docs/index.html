@@ -10,20 +10,18 @@
 <meta property="og:image" content="img/desktop-download.webp">
 <meta name="theme-color" content="#0e0e10">
 <link rel="icon" href="img/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0b0b0d; --bg2:#111114; --panel:#16161a; --panel2:#1d1d22; --line:#26262d; --line2:#33333c;
   --text:#f5f5f6; --text2:#c8c8ce; --muted:#8c8c95; --dim:#5c5c66;
   --o:#ff5500; --o2:#ff7a1a; --o3:#ff9a3d; --grad:linear-gradient(135deg,#ff9a0d 0%,#ff5500 55%,#ed2914 100%);
   --ok:#22c55e; --r:20px;
+  --font:-apple-system,BlinkMacSystemFont,"SF Arabic","SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-h1,h2,h3,.display{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;letter-spacing:-.3px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.display{font-family:var(--font);letter-spacing:-.4px;font-weight:800}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 .wrap{width:min(1200px,92vw);margin:0 auto}
@@ -43,7 +41,7 @@ main,header,footer{position:relative;z-index:2}
 /* ---------- nav */
 nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:min(1200px,94vw);display:flex;align-items:center;gap:22px;padding:10px 12px 10px 20px;border-radius:999px;background:rgba(17,17,20,.7);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.07);transition:.3s}
 nav.scrolled{background:rgba(14,14,16,.88);box-shadow:0 10px 40px rgba(0,0,0,.45)}
-.brand{display:flex;align-items:center;gap:10px;font-family:"Readex Pro";font-weight:700;font-size:19px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px}
 .brand img{width:36px;height:36px;border-radius:10px}
 nav .links{display:flex;gap:4px;margin-inline-start:auto}
 nav .links a{padding:7px 14px;border-radius:999px;color:var(--text2);font-size:15px;transition:.2s}
@@ -98,8 +96,8 @@ nav .links a:hover{background:rgba(255,255,255,.06);color:#fff}
 /* ---------- marquee */
 .marquee{border-block:1px solid var(--line);background:rgba(17,17,20,.6);overflow:hidden;padding:20px 0;direction:ltr}
 .marquee .track{display:flex;gap:60px;width:max-content;animation:mq 30s linear infinite}
-.marquee span{display:flex;align-items:center;gap:14px;font-family:"Readex Pro";font-weight:700;font-size:22px;color:var(--text2);white-space:nowrap}
-.marquee span small{font-family:"IBM Plex Sans Arabic";font-weight:500;font-size:14px;color:var(--o3)}
+.marquee span{display:flex;align-items:center;gap:14px;font-weight:700;font-size:22px;color:var(--text2);white-space:nowrap}
+.marquee span small{font-weight:500;font-size:14px;color:var(--o3)}
 .marquee span::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--o);margin-left:46px}
 @keyframes mq{to{transform:translateX(-50%)}}
 
@@ -159,7 +157,7 @@ section{padding:110px 0}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}
 .steps::before{content:"";position:absolute;top:44px;right:16%;left:16%;height:2px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
 .step{text-align:center;padding:0 10px}
-.step .n{width:88px;height:88px;margin:0 auto 22px;border-radius:26px;display:grid;place-items:center;font-family:"Readex Pro";font-weight:800;font-size:34px;background:var(--panel);border:1px solid var(--line2);position:relative;z-index:1;box-shadow:0 0 0 10px var(--bg)}
+.step .n{width:88px;height:88px;margin:0 auto 22px;border-radius:26px;display:grid;place-items:center;font-weight:800;font-size:34px;background:var(--panel);border:1px solid var(--line2);position:relative;z-index:1;box-shadow:0 0 0 10px var(--bg)}
 .step.in .n{background:var(--grad);border-color:transparent;box-shadow:0 0 0 10px var(--bg),0 18px 40px rgba(255,85,0,.4);transition:.6s .2s}
 .step h3{font-size:21px;margin:0 0 8px}
 .step p{color:var(--muted);margin:0;font-size:15.5px}
@@ -204,6 +202,25 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-con
 footer a{color:var(--text2)}
 footer a:hover{color:#fff}
 .note{max-width:620px;line-height:1.8}
+
+
+/* disclaimer */
+.bara{max-width:900px;margin:0 auto;border-radius:28px;padding:44px 46px;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,154,13,.10),rgba(22,22,26,.95) 45%);border:1px solid rgba(255,154,13,.28);
+  box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.bara::before{content:"";position:absolute;top:-120px;left:-120px;width:300px;height:300px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,154,13,.18),transparent)}
+.bara .bh{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.bara .bh .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--grad);flex:none;box-shadow:0 12px 30px rgba(255,85,0,.35)}
+.bara h2{margin:0;font-size:clamp(24px,2.6vw,32px)}
+.bara p{margin:0 0 16px;color:var(--text2);font-size:18px;line-height:1.95}
+.bara p strong{color:#fff}
+.bara .ok-list{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 24px}
+.bara .ok-list span{padding:6px 14px;border-radius:999px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:#86efac;font-size:15px;font-weight:600}
+.bara .warn{border-right:3px solid var(--o);padding:6px 18px 6px 0;margin:22px 0}
+.bara .warn p{color:#fff;font-weight:600}
+.bara .ayah{text-align:center;font-size:24px;color:var(--o3);margin:28px 0 4px;font-weight:600;line-height:1.8}
+.bara .ayah small{display:block;font-size:14px;color:var(--muted);font-weight:500}
+@media (max-width:560px){.bara{padding:30px 22px}.bara p{font-size:16.5px}.bara .ayah{font-size:20px}}
 
 /* ---------- responsive */
 @media (max-width: 980px){
@@ -259,6 +276,7 @@ footer a:hover{color:#fff}
     <a href="#how">إزاي بيشتغل</a>
     <a href="#download">التنزيل</a>
     <a href="#faq">أسئلة</a>
+    <a href="#bara">تنبيه</a>
   </div>
   <a class="btn primary sm" href="#download">
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
@@ -469,7 +487,27 @@ footer a:hover{color:#fff}
         <details class="reveal"><summary>إزاي أثبّته على الأندرويد؟</summary><div class="a">نزّل ملف الـ APK وافتحه. أول مرة هيطلب منك تسمح بتثبيت التطبيقات من المتصفح أو مدير الملفات — اسمحله، وبعدين دوس Install.</div></details>
         <details class="reveal"><summary>الملفات بتتحفظ فين؟</summary><div class="a">على الماك: في الفولدر اللي تختاره (الافتراضي Music/SoundCloud). على الأندرويد: في فولدر <span class="ltr">Music/SoundLoader</span>، فبتظهر في أي مشغّل موسيقى على الموبايل.</div></details>
         <details class="reveal"><summary>الجودة بتبقى قد إيه؟</summary><div class="a">ساوند لودر بينزّل أعلى جودة متاحة للعامة على ساوند كلاود، وأغلب التراكات هناك بتتذاع بحوالي 128 kbps. لما تختار صيغة أعلى زي MP3 320 أو FLAC، الملف بيحافظ على الجودة الموجودة من غير ما يخسر منها، بس مش هيزوّد عليها.</div></details>
-        <details class="reveal"><summary>هل ده قانوني؟</summary><div class="a">ساوند لودر مخصص للاستخدام الشخصي وللمحتوى المسموح بتنزيله، زي التراكات اللي الفنان فاتح تحميلها، أو المحتوى اللي ليك حق فيه. احترم حقوق الفنانين وشروط ساوند كلاود.</div></details>
+        <details class="reveal"><summary>أنزّل بيه إيه؟</summary><div class="a">المحتوى المباح والنافع بس: القرآن الكريم، والدروس، والأناشيد الخالية من المعازف، والبودكاست المفيد — ويكون مسموح بتنزيله. أنا غير مسؤول عن تنزيل الموسيقى أو أي محرّم، وبريء إلى الله ممن يستخدم التطبيق في ذلك. <a href="#bara" style="color:var(--o3)">اقرا التنبيه كامل</a>.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DISCLAIMER ================= -->
+  <section id="bara" style="padding-top:20px">
+    <div class="wrap">
+      <div class="bara reveal">
+        <div class="bh">
+          <div class="ic"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></svg></div>
+          <h2>تنبيه وإبراء ذمة</h2>
+        </div>
+        <p>ساوند لودر معمول عشان تنزّل <strong>المحتوى المباح والنافع</strong>:</p>
+        <div class="ok-list"><span>القرآن الكريم</span><span>الدروس والمحاضرات</span><span>الأناشيد الخالية من المعازف</span><span>البودكاست المفيد</span></div>
+        <div class="warn">
+          <p>أنا غير مسؤول عن أي استخدام للتطبيق في تنزيل الموسيقى، أو أي محتوى فيه ما يُغضب الله من المحرّمات عمومًا، وأمنع ذلك منعًا تامًّا.</p>
+          <p>وكل من يستخدم التطبيق في شيء من ذلك، فأنا بريء إلى الله من فعله، وإثمه على نفسه.</p>
+        </div>
+        <p>وأرجو من كل من ينتفع بالتطبيق أن يتقي الله فيما يسمع، وأن يحترم حقوق أصحاب المحتوى ولا ينزّل إلا ما هو مسموح بتنزيله.</p>
+        <div class="ayah">﴿وَلَا تَزِرُ وَازِرَةٌ وِزْرَ أُخْرَىٰ﴾<small>[الأنعام: 164]</small></div>
       </div>
     </div>
   </section>
@@ -492,7 +530,7 @@ footer a:hover{color:#fff}
 <footer>
   <div class="wrap">
     <div class="brand"><img src="img/icon.png" alt="">ساوند لودر</div>
-    <div class="note">للاستخدام الشخصي وللمحتوى المسموح بتنزيله فقط. ساوند لودر مش تابع لساوند كلاود ولا مرتبط بيها.</div>
+    <div class="note">للمحتوى المباح والمسموح بتنزيله فقط. صاحب التطبيق غير مسؤول عن تنزيل الموسيقى أو أي محرّم، وبريء إلى الله ممن يستخدمه في ذلك. ساوند لودر مش تابع لساوند كلاود ولا مرتبط بيها.</div>
     <a href="https://github.com/kh-sqary/soundloader" target="_blank" rel="noopener">الكود على GitHub ↗</a>
   </div>
 </footer>
