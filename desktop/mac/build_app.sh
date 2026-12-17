@@ -68,7 +68,15 @@ echo "::endgroup::"
 echo "::group::dmg"
 ln -s /Applications "$DIST/stage/Applications"
 NAME="SoundLoader-mac-$VERSION-$([ "$ARCH" = arm64 ] && echo apple-silicon || echo intel).dmg"
-hdiutil create -volname "ساوند لودر" -srcfolder "$DIST/stage" -ov -format ULMO "$DIST/$NAME" >/dev/null
+# hdiutil ساعات بيقول "Resource busy" على أجهزة GitHub — نحاول كذا مرة
+for i in 1 2 3 4 5 6; do
+  if hdiutil create -volname "ساوند لودر" -srcfolder "$DIST/stage" -fs HFS+ -ov -format ULMO "$DIST/$NAME" >/dev/null; then break; fi
+  echo "hdiutil failed (try $i), retrying…"; sleep $((i*5))
+  [ "$i" = 6 ] && exit 1
+done
+echo "--- size breakdown ---"
+du -sh "$C/Resources/python/lib/python3.12/site-packages"/* 2>/dev/null | sort -rh | head -12
+du -sh "$C/Resources/ffmpeg/ffmpeg"
 ls -la "$DIST/$NAME"
 echo "DMG=$DIST/$NAME" >> "${GITHUB_ENV:-/dev/null}"
 echo "::endgroup::"
