@@ -242,6 +242,29 @@ body.locked{overflow:hidden}
 .social a.fb:hover{background:#1877f2;border-color:#1877f2}
 .social a.ig:hover{background:radial-gradient(circle at 30% 110%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%);border-color:transparent}
 
+
+/* mac install modal */
+.imodal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,7,.7);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.imodal.on{display:flex;animation:mfade .3s ease}
+.ibox{width:min(640px,100%);max-height:calc(100vh - 40px);overflow:auto;background:linear-gradient(170deg,#1b1b20,#121215);border:1px solid var(--line2);border-radius:26px;padding:32px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,.6);animation:mpop .45s cubic-bezier(.2,.9,.25,1.15)}
+.ibox h3{margin:0 0 6px;font-size:26px}
+.ibox .sub{color:var(--muted);margin:0 0 24px;font-size:15.5px}
+.ibox .x{position:absolute;top:16px;left:16px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.06);color:var(--text2);font-size:18px;cursor:pointer}
+.ibox .x:hover{background:rgba(255,255,255,.12);color:#fff}
+.istep{display:flex;gap:16px;align-items:flex-start;margin-bottom:20px}
+.istep .num{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--grad);font-weight:800;color:#fff}
+.istep .tx{flex:1;min-width:0}
+.istep b{display:block;font-size:17px;margin-bottom:4px}
+.istep span{color:var(--text2);font-size:15px}
+kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;background:#2a2a31;border:1px solid #3a3a44;border-bottom-width:3px;font-family:inherit;font-size:13.5px;color:#fff;text-align:center;direction:ltr}
+.cmd{margin-top:10px;display:flex;align-items:center;gap:8px;background:#0a0a0c;border:1px solid var(--line2);border-radius:14px;padding:8px 8px 8px 14px;direction:ltr}
+.cmd code{flex:1;min-width:0;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13.5px;color:#ffd2b0;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.cmd code::-webkit-scrollbar{display:none}
+.cmd button{flex:none;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--grad);color:#fff;font-weight:700;font-family:inherit;cursor:pointer;font-size:14px}
+.cmd button.done{background:var(--ok)}
+.ibox .alt2{margin-top:6px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+.ibox .alt2 a{color:var(--o3);text-decoration:underline;text-underline-offset:3px}
+
 /* ---------- responsive */
 @media (max-width: 980px){
   nav .links{display:none}
@@ -463,9 +486,9 @@ body.locked{overflow:hidden}
           <span class="tag">متاح</span>
           <div class="pi"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.6-1-2.6-4.1zM13.9 4.9c.7-.9 1.2-2.1 1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.2.1 2.3-.6 3.1-1.5z"/></svg></div>
           <h3>ماك</h3>
-          <div class="meta">macOS 11 أو أحدث · <span data-size="mac">ملف DMG</span></div>
-          <a class="btn primary" data-dl="mac-as" href="https://github.com/kh-sqary/soundloader/releases">Apple Silicon (M1 وما بعده)</a>
-          <div class="alt">ماك أقدم؟ <a data-dl="mac-intel" href="https://github.com/kh-sqary/soundloader/releases">نسخة Intel</a></div>
+          <div class="meta">macOS 11 أو أحدث · <span data-size="mac">حوالي 21 ميجا</span></div>
+          <a class="btn primary" data-dl="mac" href="https://github.com/kh-sqary/soundloader/releases">ثبّت بأمر واحد</a>
+          <div class="alt">بيختار نسخة Apple Silicon أو Intel لوحده</div>
         </div>
         <div class="plat avail reveal">
           <span class="tag">متاح</span>
@@ -502,8 +525,7 @@ body.locked{overflow:hidden}
       </div>
       <div class="faq">
         <details class="reveal"><summary>هو مجاني فعلًا؟</summary><div class="a">أيوه، مجاني بالكامل ومن غير إعلانات.</div></details>
-        <details class="reveal"><summary>الماك بيقول إنه مش قادر يتحقق من التطبيق، أعمل إيه؟</summary><div class="a">ده طبيعي مع التطبيقات اللي بتتنزل من برا الـ App Store، وبتعمله مرة واحدة بس:
-          <ol><li>افتح التطبيق مرة، وهيطلعلك التحذير. دوس Done.</li><li>روح System Settings ← Privacy &amp; Security.</li><li>انزل لتحت، هتلاقي «ساوند لودر» واتجنبه زرار <b>Open Anyway</b>. دوس عليه وأكّد.</li></ol></div></details>
+        <details class="reveal"><summary>ليه التثبيت على الماك بأمر في الـ Terminal؟</summary><div class="a">عشان التطبيق يفتح على طول من غير أي تحذيرات. الماك بيوقّف التطبيقات اللي بتتنزل من المتصفح لو مش متسجّلة عند أبل، وبيطلب منك تسمح بيها من الإعدادات. التثبيت بالأمر بيتخطّى الخطوة دي، وكمان بيختار النسخة المناسبة لجهازك (Apple Silicon أو Intel) لوحده. ولو حبيت الطريقة العادية، فيه رابط لملف DMG تحت الأمر.</div></details>
         <details class="reveal"><summary>إزاي أثبّته على الأندرويد؟</summary><div class="a">نزّل ملف الـ APK وافتحه. أول مرة هيطلب منك تسمح بتثبيت التطبيقات من المتصفح أو مدير الملفات — اسمحله، وبعدين دوس Install.</div></details>
         <details class="reveal"><summary>الملفات بتتحفظ فين؟</summary><div class="a">على الماك: في الفولدر اللي تختاره (الافتراضي Music/SoundCloud). على الأندرويد: في فولدر <span class="ltr">Music/SoundLoader</span>، فبتظهر في أي مشغّل موسيقى على الموبايل.</div></details>
         <details class="reveal"><summary>الجودة بتبقى قد إيه؟</summary><div class="a">ساوند لودر بينزّل أعلى جودة متاحة للعامة على ساوند كلاود، وأغلب التراكات هناك بتتذاع بحوالي 128 kbps. لما تختار صيغة أعلى زي MP3 320 أو FLAC، الملف بيحافظ على الجودة الموجودة من غير ما يخسر منها، بس مش هيزوّد عليها.</div></details>
@@ -567,6 +589,18 @@ body.locked{overflow:hidden}
 
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#ff9a0d"/><stop offset=".6" stop-color="#ff5500"/><stop offset="1" stop-color="#ed2914"/></linearGradient></defs></svg>
 
+<div class="imodal" id="macModal" role="dialog" aria-modal="true" aria-labelledby="macTitle">
+  <div class="ibox">
+    <button class="x" id="macClose" aria-label="قفل">✕</button>
+    <h3 id="macTitle">تثبيت ساوند لودر على الماك</h3>
+    <p class="sub" id="macSub">✓ أمر التثبيت اتنسخ خلاص — فاضل خطوتين بس.</p>
+    <div class="istep"><div class="num">1</div><div class="tx"><b>افتح الـ Terminal</b><span>دوس <kbd>⌘</kbd> + <kbd>Space</kbd> واكتب <b style="display:inline">Terminal</b> ودوس <kbd>Enter</kbd></span></div></div>
+    <div class="istep"><div class="num">2</div><div class="tx"><b>الصق ودوس Enter</b><span>دوس <kbd>⌘</kbd> + <kbd>V</kbd> وبعدين <kbd>Enter</kbd> — والتطبيق هيتثبّت ويفتح لوحده 🎉</span>
+      <div class="cmd"><code id="macCmd">curl -fsSL https://kh-sqary.github.io/soundloader/install.sh | bash</code><button id="copyCmd">نسخ تاني</button></div></div></div>
+    <div class="alt2">تفضّل الطريقة العادية؟ <a data-dl="mac-dmg" href="https://github.com/kh-sqary/soundloader/releases">نزّل ملف DMG</a> — بس الماك هيطلب منك تسمح بيه من الإعدادات أول مرة.</div>
+  </div>
+</div>
+
 <div class="modal" id="baraModal" role="dialog" aria-modal="true" aria-labelledby="baraTitle">
   <div class="bara">
     <div class="bh">
@@ -598,6 +632,32 @@ const REPO = "kh-sqary/soundloader";
   $("#baraOk").onclick = () => {
     m.classList.remove("on"); document.body.classList.remove("locked");
     try { sessionStorage.setItem("baraSeen", "1"); } catch (e) {}
+  };
+})();
+
+
+/* زرار الماك: تثبيت بأمر واحد */
+(() => {
+  const m = $("#macModal");
+  const copy = async () => {
+    const t = $("#macCmd").textContent;
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) { try { const r = document.createRange(); r.selectNodeContents($("#macCmd")); getSelection().removeAllRanges(); getSelection().addRange(r); return document.execCommand("copy"); } catch (_) { return false; } }
+  };
+  const open = async e => {
+    e.preventDefault(); m.classList.add("on"); document.body.classList.add("locked");
+    const ok = await copy();
+    $("#macSub").textContent = ok ? "✓ أمر التثبيت اتنسخ خلاص — فاضل خطوتين بس." : "دوس «نسخ» تحت عشان تنسخ أمر التثبيت، وبعدين خطوتين بس.";
+  };
+  const close = () => { m.classList.remove("on"); document.body.classList.remove("locked"); };
+  $$('[data-dl="mac"],[data-dl="mac-as"],[data-dl="mac-intel"]').forEach(a => a.addEventListener("click", open));
+  $("#macClose").onclick = close;
+  m.addEventListener("click", e => { if (e.target === m) close(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  $("#copyCmd").onclick = async () => {
+    const b = $("#copyCmd"); await copy();
+    b.textContent = "✓ اتنسخ"; b.classList.add("done");
+    setTimeout(() => { b.textContent = "نسخ تاني"; b.classList.remove("done"); }, 2200);
   };
 })();
 
@@ -707,9 +767,9 @@ $$(".feat").forEach(c => c.addEventListener("mousemove", e => {
     const macBest = isIntel ? (intel || as) : (as || intel);
 
     const set = (sel, asset) => { if (asset) $$(`[data-dl="${sel}"]`).forEach(a => a.href = asset.browser_download_url); };
-    set("mac", macBest); set("mac-as", as); set("mac-intel", intel); set("android", a64); set("android-32", a32);
+    set("mac", macBest); set("mac-dmg", macBest); set("mac-as", as); set("mac-intel", intel); set("android", a64); set("android-32", a32);
     if (macBest) $$("[data-mac-label]").forEach(s => s.textContent = (macBest === intel ? "Intel" : "Apple Silicon") + " · " + fmt(macBest.size));
-    if (as) $$('[data-size="mac"]').forEach(s => s.textContent = "DMG · " + fmt(as.size));
+    if (as) $$('[data-size="mac"]').forEach(s => s.textContent = "حوالي " + fmt(as.size));
     if (a64) $$('[data-size="android"]').forEach(s => s.textContent = "APK · " + fmt(a64.size));
     if (/android/i.test(navigator.userAgent)) { const b = $(".hero .cta"); b.insertBefore(b.children[1], b.children[0]); b.children[0].classList.replace("ghost", "primary"); b.children[1].classList.replace("primary", "ghost"); }
   } catch (e) { /* الروابط بتفضل لصفحة الإصدارات */ }
