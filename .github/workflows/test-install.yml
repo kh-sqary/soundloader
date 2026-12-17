@@ -1,0 +1,38 @@
+name: Test one-line install
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/install.sh", ".github/workflows/test-install.yml"]
+  workflow_run:
+    workflows: ["Mac App"]
+    types: [completed]
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the installer exactly like a user would
+        run: cat docs/install.sh | bash
+      - name: Check the installed app
+        run: |
+          A="/Applications/ساوند لودر.app"
+          ls -la "$A/Contents"
+          codesign --verify --deep --strict --verbose=2 "$A"
+          if xattr -p com.apple.quarantine "$A" 2>/dev/null; then echo "::error::quarantine flag present"; exit 1; fi
+          echo "no quarantine flag ✓"
+      - name: Check it actually starts
+        run: |
+          for i in $(seq 1 30); do
+            if grep -q "شغال على" "$HOME/Library/Logs/SoundLoader.log" 2>/dev/null; then echo "app started ✓"; break; fi
+            sleep 2
+          done
+          cat "$HOME/Library/Logs/SoundLoader.log" || true
+          grep -q "شغال على" "$HOME/Library/Logs/SoundLoader.log"
+          pkill -f "Resources/app/soundloader.py" || true
