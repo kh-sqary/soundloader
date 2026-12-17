@@ -634,7 +634,7 @@ object Backend {
             "skipped" to counts.skipped.get(), "cancelled" to counts.cancelled.get())
     }
 
-    private fun runJob(job: List<JSONObject>, st: JSONObject, fmt: Array<String?>, counts: Counts) {
+    private fun runJob(job: List<JSONObject>, st: JSONObject, fmt: Array<out String?>, counts: Counts) {
         val finished = HashSet<String>()
         fun finish(t: JSONObject, state: String, path: String? = null, error: String? = null) {
             val id = t.optString("id")
