@@ -43,13 +43,11 @@ cp "$ROOT/assets/AppIcon.icns" "$C/Resources/AppIcon.icns"
 cp "$ROOT/assets/AppIcon.icns" "$C/Resources/app/AppIcon.icns"
 cp "$FFDIR/ffmpeg" "$C/Resources/ffmpeg/ffmpeg"; chmod +x "$C/Resources/ffmpeg/ffmpeg"
 cp "$ROOT/desktop/mac/LICENSES.txt" "$C/Resources/LICENSES.txt"
-codesign --force --deep --sign - "$DIST/stage/$APPN"
-codesign --verify --deep "$DIST/stage/$APPN" && echo "signature ok"
-du -sh "$DIST/stage/$APPN"
 echo "::endgroup::"
 
 echo "::group::smoke test"
-SOUNDLOADER_BUNDLED=1 "$PY" - <<PYEOF
+# مهم: ولا ملف يتكتب جوه التطبيق (الـ pyc كانت بتبوّظ التوقيع → «التطبيق تالف»)
+PYTHONDONTWRITEBYTECODE=1 PYTHONPYCACHEPREFIX="$(mktemp -d)" SOUNDLOADER_BUNDLED=1 "$PY" - <<PYEOF
 import os, sys, subprocess
 sys.path.insert(0, "$C/Resources/app")
 os.environ["SOUNDLOADER_BUNDLED"] = "1"
@@ -65,6 +63,16 @@ assert pp.available
 PYEOF
 echo "::endgroup::"
 
+echo "::group::sign"
+# أي ملفات مؤقتة أو إضافية تتشال قبل التوقيع
+find "$DIST/stage/$APPN" -name "__pycache__" -type d -prune -exec rm -rf {} +
+find "$DIST/stage/$APPN" -name ".DS_Store" -delete
+xattr -cr "$DIST/stage/$APPN"
+codesign --force --deep --sign - "$DIST/stage/$APPN"
+codesign --verify --deep --strict --verbose=2 "$DIST/stage/$APPN"
+du -sh "$DIST/stage/$APPN"
+echo "::endgroup::"
+
 echo "::group::dmg"
 ln -s /Applications "$DIST/stage/Applications"
 NAME="SoundLoader-mac-$VERSION-$([ "$ARCH" = arm64 ] && echo apple-silicon || echo intel).dmg"
@@ -78,5 +86,11 @@ echo "--- size breakdown ---"
 du -sh "$C/Resources/python/lib/python3.12/site-packages"/* 2>/dev/null | sort -rh | head -12
 du -sh "$C/Resources/ffmpeg/ffmpeg"
 ls -la "$DIST/$NAME"
+echo "--- verify app inside the DMG ---"
+MNT="$(mktemp -d)"
+hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DIST/$NAME" >/dev/null
+codesign --verify --deep --strict --verbose=2 "$MNT/$APPN"
+spctl --assess --type execute -vv "$MNT/$APPN" 2>&1 || true   # هيرفض (مش موثّق) بس المهم مايقولش "damaged"
+hdiutil detach "$MNT" >/dev/null
 echo "DMG=$DIST/$NAME" >> "${GITHUB_ENV:-/dev/null}"
 echo "::endgroup::"
