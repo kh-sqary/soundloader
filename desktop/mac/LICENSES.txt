@@ -1,0 +1,14 @@
+ساوند لودر — SoundLoader
+للاستخدام الشخصي وللمحتوى المسموح بتنزيله فقط.
+
+المكونات المضمّنة وتراخيصها:
+- Python (python-build-standalone) — PSF License
+- yt-dlp — The Unlicense
+- FFmpeg — LGPL v2.1+ (https://ffmpeg.org) — مبني صوت بس، مع:
+  - LAME (libmp3lame) — LGPL
+  - libopus — BSD
+- pywebview — BSD; PyObjC — MIT
+- curl_cffi — MIT; certifi — MPL 2.0; mutagen — GPL v2+
+
+الكود المصدري لكل المكونات متاح في مواقعها الرسمية،
+وكود ساوند لودر نفسه في https://github.com/kh-sqary/soundloader

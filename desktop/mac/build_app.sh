@@ -1,0 +1,74 @@
+#!/bin/bash
+# يجمّع «ساوند لودر.app» مستقل: Python + المكتبات + ffmpeg، ويطلّع DMG
+# الاستخدام: build_app.sh <arm64|x86_64> <version> <build> <ffmpeg_dir>
+set -euo pipefail
+ARCH="$1"; VERSION="$2"; BUILD="$3"; FFDIR="$4"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+DIST="$ROOT/dist"; rm -rf "$DIST"; mkdir -p "$DIST"
+APPN="ساوند لودر.app"
+C="$DIST/stage/$APPN/Contents"
+mkdir -p "$C/MacOS" "$C/Resources/app" "$C/Resources/ffmpeg"
+
+echo "::group::python"
+PBS_ARCH=$([ "$ARCH" = arm64 ] && echo aarch64 || echo x86_64)
+URL=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN:-}" \
+  https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest \
+  | python3 -c "import json,sys,re;d=json.load(sys.stdin);print(next(a['browser_download_url'] for a in d['assets'] if re.match(r'cpython-3\.12\.\d+\+\d+-$PBS_ARCH-apple-darwin-install_only_stripped\.tar\.gz$',a['name'])))")
+echo "$URL"
+curl -fsSL "$URL" | tar xz -C "$C/Resources"     # → Resources/python
+PY="$C/Resources/python/bin/python3"
+"$PY" -m pip install --no-compile --disable-pip-version-check -q \
+  yt-dlp certifi curl_cffi mutagen pywebview
+"$PY" -c "import yt_dlp, webview, certifi, curl_cffi, AppKit, WebKit; print('imports ok', yt_dlp.version.__version__)"
+echo "::endgroup::"
+
+echo "::group::trim"
+PL="$C/Resources/python/lib/python3.12"
+rm -rf "$PL"/{test,idlelib,tkinter,turtledemo,ensurepip,lib2to3,pydoc_data} "$PL"/config-3.12-darwin
+rm -rf "$C/Resources/python"/{include,share} "$C/Resources/python/lib"/{tcl*,tk*,itcl*,thread*,libtcl*,libtk*,pkgconfig}
+rm -f "$PL"/lib-dynload/_tkinter*.so
+rm -rf "$PL"/site-packages/{pip,pip-*,setuptools,setuptools-*,_distutils_hack,pkg_resources}
+find "$C/Resources/python" -name "__pycache__" -type d -prune -exec rm -rf {} +
+find "$C/Resources/python" -name "tests" -path "*site-packages*" -type d -prune -exec rm -rf {} + || true
+rm -f "$C/Resources/python/bin"/{idle*,pydoc*,pip*,2to3*,python3*-config}
+"$PY" -c "import yt_dlp, webview, certifi, curl_cffi, mutagen; print('still ok after trim')"
+du -sh "$C/Resources/python"
+echo "::endgroup::"
+
+echo "::group::assemble"
+cp "$ROOT/desktop/mac/SoundLoader" "$C/MacOS/SoundLoader"; chmod +x "$C/MacOS/SoundLoader"
+sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD/" "$ROOT/desktop/mac/Info.plist" > "$C/Info.plist"
+cp "$ROOT/desktop/soundloader.py" "$ROOT/desktop/ui.html" "$C/Resources/app/"
+cp "$ROOT/assets/AppIcon.icns" "$C/Resources/AppIcon.icns"
+cp "$ROOT/assets/AppIcon.icns" "$C/Resources/app/AppIcon.icns"
+cp "$FFDIR/ffmpeg" "$C/Resources/ffmpeg/ffmpeg"; chmod +x "$C/Resources/ffmpeg/ffmpeg"
+cp "$ROOT/desktop/mac/LICENSES.txt" "$C/Resources/LICENSES.txt"
+codesign --force --deep --sign - "$DIST/stage/$APPN"
+codesign --verify --deep "$DIST/stage/$APPN" && echo "signature ok"
+du -sh "$DIST/stage/$APPN"
+echo "::endgroup::"
+
+echo "::group::smoke test"
+SOUNDLOADER_BUNDLED=1 "$PY" - <<PYEOF
+import os, sys, subprocess
+sys.path.insert(0, "$C/Resources/app")
+os.environ["SOUNDLOADER_BUNDLED"] = "1"
+import importlib.util
+spec = importlib.util.spec_from_file_location("sl", "$C/Resources/app/soundloader.py")
+sl = importlib.util.module_from_spec(spec); spec.loader.exec_module(sl)
+print("ffmpeg dir:", sl.ffmpeg_dir())
+import yt_dlp
+from yt_dlp.postprocessor import FFmpegPostProcessor
+pp = FFmpegPostProcessor(yt_dlp.YoutubeDL({"ffmpeg_location": sl.ffmpeg_dir()}))
+print("ffmpeg available to yt-dlp:", pp.available)
+assert pp.available
+PYEOF
+echo "::endgroup::"
+
+echo "::group::dmg"
+ln -s /Applications "$DIST/stage/Applications"
+NAME="SoundLoader-mac-$VERSION-$([ "$ARCH" = arm64 ] && echo apple-silicon || echo intel).dmg"
+hdiutil create -volname "ساوند لودر" -srcfolder "$DIST/stage" -ov -format ULMO "$DIST/$NAME" >/dev/null
+ls -la "$DIST/$NAME"
+echo "DMG=$DIST/$NAME" >> "${GITHUB_ENV:-/dev/null}"
+echo "::endgroup::"

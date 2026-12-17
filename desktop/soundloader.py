@@ -54,6 +54,13 @@ for _old in (os.path.join(APP_DIR, "settings.json"),
             shutil.copy2(_old, SETTINGS_PATH)
         except Exception:
             pass
+# النسخة المستقلة (فيها Python جوه التطبيق): المكتبات جاهزة، وyt-dlp بيتحدّث لوحده في DATA_DIR/pylib
+BUNDLED = os.environ.get("SOUNDLOADER_BUNDLED") == "1"
+PYLIB = os.path.join(DATA_DIR, "pylib")
+if BUNDLED and os.path.isdir(os.path.join(PYLIB, "yt_dlp")):
+    sys.path.insert(0, PYLIB)
+BUNDLED_FFMPEG = os.path.normpath(os.path.join(APP_DIR, "..", "ffmpeg"))
+
 ICON_PATH = next((p for p in (os.path.join(APP_DIR, "AppIcon.icns"),
                               os.path.join(APP_DIR, "..", "AppIcon.icns")) if os.path.exists(p)), None)
 
@@ -122,6 +129,8 @@ def notify(msg, title=APP_NAME):
 
 def ensure_packages():
     """الأساسي بيتثبت قبل ما النافذة تفتح (أول مرة بس)، والتحديثات بتحصل في الخلفية."""
+    if BUNDLED:
+        return
     needed = [("yt_dlp", "yt-dlp"), ("imageio_ffmpeg", "imageio-ffmpeg"), ("certifi", "certifi"),
               ("webview", "pywebview")]
     missing = [pkg for mod, pkg in needed if not _importable(mod)]
@@ -131,10 +140,50 @@ def ensure_packages():
         importlib.invalidate_caches()
 
 
+def _ver(v):
+    try:
+        return tuple(int(x) for x in re.findall(r"\d+", v))
+    except Exception:
+        return (0,)
+
+
+def self_update_ytdlp():
+    """تحديث yt-dlp من PyPI مباشرة (من غير pip) — للنسخة المستقلة."""
+    import io
+    import zipfile
+    import urllib.request
+    try:
+        import yt_dlp.version as yv
+        cur = yv.__version__
+    except Exception:
+        cur = "0"
+    with urllib.request.urlopen("https://pypi.org/pypi/yt-dlp/json", timeout=20) as r:
+        info = json.load(r)
+    latest = info["info"]["version"]
+    if _ver(latest) <= _ver(cur):
+        return
+    url = next(u["url"] for u in info["urls"] if u["filename"].endswith("py3-none-any.whl"))
+    with urllib.request.urlopen(url, timeout=120) as r:
+        data = r.read()
+    tmp = PYLIB + ".new"
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
+    zipfile.ZipFile(io.BytesIO(data)).extractall(tmp)
+    shutil.rmtree(PYLIB, ignore_errors=True)
+    os.replace(tmp, PYLIB)
+    print(f"yt-dlp اتحدّث من {cur} لـ {latest} (هيتطبّق من الفتحة الجاية)")
+
+
 def background_updates():
     """تحديث yt-dlp (ساوند كلاود بيغيّر حاجات كتير) — بيتطبّق من الفتحة الجاية."""
     def run():
         time.sleep(8)
+        if BUNDLED:
+            try:
+                self_update_ytdlp()
+            except Exception as ex:
+                print("تحديث yt-dlp فشل:", ex)
+            return
         pip_install("yt-dlp")
         if not _importable("curl_cffi"):        # بيساعد في صفحات الفنانين
             pip_install("curl_cffi")
@@ -227,6 +276,8 @@ def fix_ssl_certs():
 
 
 def ffmpeg_dir():
+    if os.path.exists(os.path.join(BUNDLED_FFMPEG, "ffmpeg")):
+        return BUNDLED_FFMPEG
     if shutil.which("ffmpeg"):
         return None
     import imageio_ffmpeg

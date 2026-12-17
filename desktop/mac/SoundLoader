@@ -1,0 +1,31 @@
+#!/bin/bash
+# ساوند لودر — مشغّل التطبيق
+CONTENTS="$(cd "$(dirname "$0")/.." && pwd)"
+APP="$CONTENTS/Resources/app"
+LOG="$HOME/Library/Logs/SoundLoader.log"
+mkdir -p "$HOME/Library/Logs"
+export PYTHONUNBUFFERED=1
+
+if [ -x "$CONTENTS/Resources/python/bin/python3" ]; then
+  # النسخة المستقلة: Python جوه التطبيق
+  PY="$CONTENTS/Resources/python/bin/python3"
+  export SOUNDLOADER_BUNDLED=1 PYTHONNOUSERSITE=1
+  export PYTHONPYCACHEPREFIX="$HOME/Library/Caches/SoundLoader/pycache"
+else
+  export PATH="/usr/local/bin:/opt/homebrew/bin:/Library/Frameworks/Python.framework/Versions/Current/bin:$PATH"
+  PY=""
+  for c in /usr/local/bin/python3 /Library/Frameworks/Python.framework/Versions/Current/bin/python3 \
+           /opt/homebrew/bin/python3 /usr/local/opt/python/bin/python3; do
+    if [ -x "$c" ]; then PY="$c"; break; fi
+  done
+  if [ -z "$PY" ] && xcode-select -p >/dev/null 2>&1 && [ -x /usr/bin/python3 ]; then PY=/usr/bin/python3; fi
+  if [ -z "$PY" ]; then
+    R=$(osascript -e 'display dialog "ساوند لودر محتاج Python 3 عشان يشتغل.\n\nنزّله من python.org وثبّته، وبعدين افتح التطبيق تاني." with title "ساوند لودر" buttons {"إلغاء", "افتح python.org"} default button 2 with icon caution' 2>/dev/null)
+    case "$R" in *python.org*) open "https://www.python.org/downloads/macos/";; esac
+    exit 1
+  fi
+fi
+
+echo "===== $(date) — $PY" >> "$LOG"
+cd "$APP"
+exec "$PY" "$APP/soundloader.py" >> "$LOG" 2>&1

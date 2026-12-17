@@ -1,0 +1,67 @@
+name: Mac App
+
+on:
+  push:
+    branches: [main]
+    paths: ["desktop/**", "assets/AppIcon.icns", ".github/workflows/mac.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache ffmpeg
+        id: ffcache
+        uses: actions/cache@v4
+        with:
+          path: ffbuild
+          key: ffmpeg-audio-${{ matrix.arch }}-${{ hashFiles('desktop/mac/build_ffmpeg.sh') }}
+
+      - name: Build audio-only ffmpeg
+        if: steps.ffcache.outputs.cache-hit != 'true'
+        run: desktop/mac/build_ffmpeg.sh "$GITHUB_WORKSPACE/ffbuild"
+
+      - name: Build app + DMG
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: desktop/mac/build_app.sh ${{ matrix.arch }} 2.1.${{ github.run_number }} ${{ github.run_number }} "$GITHUB_WORKSPACE/ffbuild"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoundLoader-mac-${{ matrix.arch }}
+          path: dist/*.dmg
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mac-v2.1.${{ github.run_number }}
+          name: ساوند لودر للماك 2.1.${{ github.run_number }}
+          body: |
+            **أجهزة M1 / M2 / M3 / M4 (Apple Silicon):** نزّل `apple-silicon`.
+            **أجهزة Intel الأقدم:** نزّل `intel`.
+
+            افتح الملف واسحب «ساوند لودر» على فولدر Applications.
+            أول مرة: لو الماك قال إنه مش قادر يتحقق من التطبيق، روح System Settings ← Privacy & Security ← وانزل لتحت ودوس **Open Anyway**.
+          files: out/*.dmg
+          make_latest: false
