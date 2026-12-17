@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ساوند لودر — نزّل من ساوند كلاود بأعلى جودة</title>
+<meta name="description" content="ساوند لودر: تطبيق مجاني للماك والأندرويد لتنزيل التراكات والبلاي ليستات وصفحات الفنانين من ساوند كلاود بالصيغة اللي تختارها.">
+<meta property="og:title" content="ساوند لودر — نزّل من ساوند كلاود بأعلى جودة">
+<meta property="og:description" content="تراك، بلاي ليست، ألبوم، أو صفحة فنان كاملة — بالصيغة اللي تختارها. للماك والأندرويد.">
+<meta property="og:image" content="img/desktop-download.webp">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b0d; --bg2:#111114; --panel:#16161a; --panel2:#1d1d22; --line:#26262d; --line2:#33333c;
+  --text:#f5f5f6; --text2:#c8c8ce; --muted:#8c8c95; --dim:#5c5c66;
+  --o:#ff5500; --o2:#ff7a1a; --o3:#ff9a3d; --grad:linear-gradient(135deg,#ff9a0d 0%,#ff5500 55%,#ed2914 100%);
+  --ok:#22c55e; --r:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Arabic",-apple-system,"Segoe UI",Tahoma,sans-serif;font-size:17px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,.display{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;letter-spacing:-.3px}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1200px,92vw);margin:0 auto}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ltr{direction:ltr;unicode-bidi:isolate}
+
+/* ---------- background glows */
+.glow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.glow i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;animation:float 18s ease-in-out infinite}
+.glow i:nth-child(1){width:620px;height:620px;background:#ff5500;top:-240px;right:-120px}
+.glow i:nth-child(2){width:520px;height:520px;background:#ff2d1a;top:40%;left:-260px;opacity:.18;animation-duration:24s}
+.glow i:nth-child(3){width:420px;height:420px;background:#ff9a0d;bottom:-200px;right:25%;opacity:.14;animation-duration:30s}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(-60px,40px) scale(1.08)}66%{transform:translate(40px,-30px) scale(.95)}}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main,header,footer{position:relative;z-index:2}
+
+/* ---------- nav */
+nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;width:min(1200px,94vw);display:flex;align-items:center;gap:22px;padding:10px 12px 10px 20px;border-radius:999px;background:rgba(17,17,20,.7);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.07);transition:.3s}
+nav.scrolled{background:rgba(14,14,16,.88);box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Readex Pro";font-weight:700;font-size:19px}
+.brand img{width:36px;height:36px;border-radius:10px}
+nav .links{display:flex;gap:4px;margin-inline-start:auto}
+nav .links a{padding:7px 14px;border-radius:999px;color:var(--text2);font-size:15px;transition:.2s}
+nav .links a:hover{background:rgba(255,255,255,.06);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 26px;border-radius:999px;font-weight:700;font-size:16px;transition:.25s;position:relative;overflow:hidden;white-space:nowrap;border:0;cursor:pointer;font-family:inherit}
+.btn svg{flex:none}
+.btn.primary{background:var(--grad);color:#fff;box-shadow:0 10px 30px rgba(255,85,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.primary::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,70%{left:-80px}100%{left:120%}}
+.btn.primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(255,85,0,.45)}
+.btn.ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.12)}
+.btn.ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.btn.sm{height:40px;padding:0 18px;font-size:14px}
+.btn small{font-weight:500;opacity:.8;font-size:12.5px}
+.btn .stack{display:flex;flex-direction:column;line-height:1.2;text-align:right}
+
+/* ---------- hero */
+.hero{padding:150px 0 60px;min-height:100vh;display:flex;align-items:center}
+.hero .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:50px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,85,0,.1);border:1px solid rgba(255,85,0,.25);color:var(--o3);font-size:14px;font-weight:600;margin-bottom:22px}
+.pill b{background:var(--grad);color:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px}
+.hero h1{font-size:clamp(40px,5.4vw,72px);line-height:1.12;margin:0 0 22px;font-weight:800}
+.hero h1 .w{display:inline-block;opacity:0;transform:translateY(30px);animation:wordIn .8s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes wordIn{to{opacity:1;transform:none}}
+.hero p.lead{font-size:19px;color:var(--text2);margin:0 0 34px;max-width:540px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.soon{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+.soon span{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;border:1px dashed var(--line2);color:var(--text2)}
+.soon span em{font-style:normal;font-size:11.5px;color:var(--o3);background:rgba(255,85,0,.1);padding:1px 8px;border-radius:999px}
+
+.stage{position:relative;perspective:1400px;height:560px}
+.stage .tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .2s ease-out}
+.window{position:absolute;top:30px;left:0;width:96%;border-radius:16px;overflow:hidden;background:#0e0e10;box-shadow:0 40px 100px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08);transform:translateZ(0)}
+.window .bar{height:30px;background:#18181b;display:flex;align-items:center;gap:7px;padding:0 12px;direction:ltr}
+.window .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}
+.window .bar i:nth-child(2){background:#febc2e}.window .bar i:nth-child(3){background:#28c840}
+.phone{position:absolute;bottom:0;right:-10px;width:210px;border-radius:34px;padding:8px;background:#1a1a1e;box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.1);transform:translateZ(80px);animation:bob 6s ease-in-out infinite}
+.phone img{border-radius:27px}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -14px}}
+.chip{position:absolute;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(24,24,28,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);box-shadow:0 14px 34px rgba(0,0,0,.5);font-size:14px;font-weight:600;transform:translateZ(120px);animation:bob 5s ease-in-out infinite}
+.chip .dot{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--grad);color:#fff;font-size:13px}
+.chip.c1{top:0;right:8%;animation-delay:-1s}
+.chip.c2{bottom:90px;left:-14px;animation-delay:-2.5s}
+.chip.c3{top:44%;left:-30px;animation-delay:-3.7s}
+.chip .g{color:var(--ok)}
+
+/* hero waveform */
+.hw{position:absolute;inset:auto 0 -10px 0;height:120px;display:flex;align-items:center;justify-content:center;gap:5px;opacity:.5;transform:translateZ(-80px);z-index:-1}
+.hw i{width:6px;border-radius:6px;background:var(--grad);animation:eq 1.3s ease-in-out infinite}
+@keyframes eq{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+
+/* ---------- marquee */
+.marquee{border-block:1px solid var(--line);background:rgba(17,17,20,.6);overflow:hidden;padding:20px 0;direction:ltr}
+.marquee .track{display:flex;gap:60px;width:max-content;animation:mq 30s linear infinite}
+.marquee span{display:flex;align-items:center;gap:14px;font-family:"Readex Pro";font-weight:700;font-size:22px;color:var(--text2);white-space:nowrap}
+.marquee span small{font-family:"IBM Plex Sans Arabic";font-weight:500;font-size:14px;color:var(--o3)}
+.marquee span::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--o);margin-left:46px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ---------- sections */
+section{padding:110px 0}
+.head{text-align:center;max-width:720px;margin:0 auto 60px}
+.eyebrow{display:inline-block;color:var(--o3);font-weight:700;font-size:14px;letter-spacing:.5px;margin-bottom:12px}
+.head h2{font-size:clamp(30px,3.6vw,48px);line-height:1.2;margin:0 0 16px}
+.head p{color:var(--text2);margin:0;font-size:18px}
+
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.8,.2,1),transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* features */
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.feat{background:linear-gradient(180deg,var(--panel),rgba(22,22,26,.6));border:1px solid var(--line);border-radius:var(--r);padding:26px 22px;position:relative;overflow:hidden;transition:.35s}
+.feat::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(255,122,26,.6),transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:.3s}
+.feat:hover{transform:translateY(-6px);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.feat:hover::before{opacity:1}
+.feat .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,85,0,.12);color:var(--o2);margin-bottom:18px}
+.feat h3{font-size:19px;margin:0 0 8px}
+.feat p{color:var(--muted);font-size:15px;margin:0;line-height:1.7}
+.feat.big{grid-column:span 2}
+
+/* showcase */
+.show{display:grid;grid-template-columns:1.25fr 1fr;gap:60px;align-items:center}
+.show.rev{grid-template-columns:1fr 1.25fr}
+.show.rev .shot{order:2}
+.shot{border-radius:18px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);transform:perspective(1400px) rotateY(-6deg) rotateX(2deg);transition:transform .6s}
+.show.rev .shot{transform:perspective(1400px) rotateY(6deg) rotateX(2deg)}
+.shot:hover{transform:perspective(1400px) rotateY(0) rotateX(0) scale(1.01)}
+.show h2{font-size:clamp(28px,3vw,42px);line-height:1.25;margin:0 0 18px}
+.show p{color:var(--text2);margin:0 0 22px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ticks li{display:flex;gap:12px;align-items:flex-start;color:var(--text2)}
+.ticks li::before{content:"";flex:none;width:22px;height:22px;margin-top:4px;border-radius:7px;background:var(--grad) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17 19 7'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* live demo */
+.demo{max-width:820px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.drow{display:grid;grid-template-columns:28px 52px 1fr 1.2fr 70px;gap:14px;align-items:center;padding:10px;border-radius:12px;transition:.3s}
+.drow.on{background:rgba(255,85,0,.07)}
+.drow .ck{width:22px;height:22px;border-radius:7px;background:var(--o);display:grid;place-items:center}
+.drow .art{width:52px;height:52px;border-radius:8px}
+.drow b{display:block;font-size:15px}
+.drow small{color:var(--muted);font-size:13px}
+.drow .wv{position:relative;height:34px;direction:ltr}
+.drow .wv svg{position:absolute;inset:0;width:100%;height:100%}
+.drow .wv .fg{position:absolute;inset:0;width:0;overflow:hidden}
+.drow .st{font-size:13.5px;font-weight:700;color:var(--muted);text-align:left;direction:ltr}
+.drow .st.ok{color:var(--ok)}
+.drow .st.dl{color:var(--o2)}
+.demo-foot{display:flex;align-items:center;gap:14px;padding:14px 10px 4px;border-top:1px solid var(--line);margin-top:8px;color:var(--text2);font-size:14px}
+.demo-foot .pb{flex:1;height:6px;border-radius:6px;background:var(--panel2);overflow:hidden}
+.demo-foot .pb i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}
+.steps::before{content:"";position:absolute;top:44px;right:16%;left:16%;height:2px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+.step{text-align:center;padding:0 10px}
+.step .n{width:88px;height:88px;margin:0 auto 22px;border-radius:26px;display:grid;place-items:center;font-family:"Readex Pro";font-weight:800;font-size:34px;background:var(--panel);border:1px solid var(--line2);position:relative;z-index:1;box-shadow:0 0 0 10px var(--bg)}
+.step.in .n{background:var(--grad);border-color:transparent;box-shadow:0 0 0 10px var(--bg),0 18px 40px rgba(255,85,0,.4);transition:.6s .2s}
+.step h3{font-size:21px;margin:0 0 8px}
+.step p{color:var(--muted);margin:0;font-size:15.5px}
+
+/* platforms */
+.plats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.plat{border-radius:var(--r);padding:30px 24px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;transition:.35s}
+.plat.avail{background:linear-gradient(160deg,rgba(255,85,0,.14),var(--panel) 55%);border-color:rgba(255,85,0,.3)}
+.plat.avail:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(255,85,0,.18)}
+.plat.soon-c{opacity:.75}
+.plat .pi{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.06);margin-bottom:12px}
+.plat h3{margin:0;font-size:22px}
+.plat .meta{color:var(--muted);font-size:14px;margin-bottom:16px;flex:1}
+.plat .tag{position:absolute;top:18px;left:18px;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.plat.avail .tag{background:rgba(34,197,94,.15);color:#4ade80}
+.plat.soon-c .tag{background:rgba(255,255,255,.08);color:var(--text2)}
+.plat .alt{font-size:13.5px;color:var(--muted);margin-top:10px;text-align:center}
+.plat .alt a{color:var(--o3);text-decoration:underline;text-underline-offset:3px}
+.plat .btn{width:100%}
+.plat .btn[aria-disabled="true"]{background:rgba(255,255,255,.05);color:var(--muted);box-shadow:none;cursor:default}
+.plat .btn[aria-disabled="true"]::after{display:none}
+
+/* faq */
+.faq{max-width:860px;margin:0 auto;display:grid;gap:12px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 24px;transition:.3s}
+details[open]{background:var(--panel2);border-color:var(--line2)}
+summary{list-style:none;cursor:pointer;padding:20px 0;font-weight:700;font-size:17.5px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--o3);transition:.3s;line-height:1}
+details[open] summary::after{transform:rotate(45deg)}
+details .a{color:var(--text2);padding:0 0 22px;font-size:16px}
+details .a ol{margin:8px 0 0;padding-inline-start:22px}
+
+/* final cta */
+.final{text-align:center;padding:90px 30px;border-radius:32px;position:relative;overflow:hidden;background:radial-gradient(800px 300px at 50% 0%,rgba(255,85,0,.28),transparent 70%),var(--panel);border:1px solid rgba(255,85,0,.22)}
+.final h2{font-size:clamp(30px,4vw,54px);margin:0 0 14px;line-height:1.2}
+.final p{color:var(--text2);margin:0 0 30px;font-size:18px}
+.final .cta{justify-content:center}
+
+footer{padding:50px 0 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);margin-top:110px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+footer a{color:var(--text2)}
+footer a:hover{color:#fff}
+.note{max-width:620px;line-height:1.8}
+
+/* ---------- responsive */
+@media (max-width: 980px){
+  nav .links{display:none}
+  nav .btn{margin-inline-start:auto}
+  .hero{padding-top:120px;min-height:auto}
+  .hero .grid{grid-template-columns:1fr;text-align:center}
+  .hero p.lead{margin-inline:auto}
+  .cta,.soon{justify-content:center}
+  .stage{height:440px;margin-top:10px}
+  .phone{width:160px;right:0}
+  .chip.c3{display:none}
+  .feats{grid-template-columns:1fr 1fr}
+  .feat.big{grid-column:span 2}
+  .show,.show.rev{grid-template-columns:1fr;gap:36px}
+  .show.rev .shot{order:0}
+  .steps{grid-template-columns:1fr;gap:40px}
+  .steps::before{display:none}
+  .plats{grid-template-columns:1fr 1fr}
+  section{padding:80px 0}
+}
+@media (max-width: 560px){
+  body{font-size:16px}
+  .stage{height:330px}
+  .window{width:100%}
+  .phone{width:122px;border-radius:24px;padding:5px}
+  .phone img{border-radius:20px}
+  .chip{font-size:12px;padding:7px 10px}
+  .chip .dot{width:20px;height:20px}
+  .feats{grid-template-columns:1fr}
+  .feat.big{grid-column:auto}
+  .plats{grid-template-columns:1fr}
+  .drow{grid-template-columns:24px 44px 1fr 56px}
+  .drow .wv{display:none}
+  .drow .art{width:44px;height:44px}
+  .cta .btn{width:100%}
+  nav .btn span.long{display:none}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .reveal,.hero h1 .w{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="glow"><i></i><i></i><i></i></div>
+<div class="grain"></div>
+
+<nav id="nav">
+  <a class="brand" href="#top"><img src="img/icon.png" alt="">ساوند لودر</a>
+  <div class="links">
+    <a href="#features">المميزات</a>
+    <a href="#how">إزاي بيشتغل</a>
+    <a href="#download">التنزيل</a>
+    <a href="#faq">أسئلة</a>
+  </div>
+  <a class="btn primary sm" href="#download">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>
+    <span>نزّل <span class="long">مجانًا</span></span>
+  </a>
+</nav>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <header class="hero">
+    <div class="wrap grid">
+      <div>
+        <div class="pill"><b>جديد</b> مجاني — للماك والأندرويد</div>
+        <h1 id="h1"><span class="w">نزّل</span> <span class="w">من</span> <span class="w grad-text">ساوند كلاود</span><br><span class="w">بأعلى</span> <span class="w">جودة.</span></h1>
+        <p class="lead reveal">الصق أي رابط — تراك، بلاي ليست، ألبوم، أو صفحة فنان كاملة — واختار اللي عاوزه والصيغة اللي تناسبك. ساوند لودر بيعمل الباقي، وبيرتّب كل حاجة زي ما الفنان مرتّبها.</p>
+        <div class="cta reveal">
+          <a class="btn primary" data-dl="mac" href="https://github.com/kh-sqary/soundloader/releases">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.6-1-2.6-4.1zM13.9 4.9c.7-.9 1.2-2.1 1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.2.1 2.3-.6 3.1-1.5z"/></svg>
+            <span class="stack">نزّل للماك<small data-mac-label>Apple Silicon و Intel</small></span>
+          </a>
+          <a class="btn ghost" data-dl="android" href="https://github.com/kh-sqary/soundloader/releases">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>
+            <span class="stack">نزّل للأندرويد<small>ملف APK</small></span>
+          </a>
+        </div>
+        <div class="soon reveal">
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg> ويندوز <em>قريبًا</em></span>
+          <span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg> آيفون <em>قريبًا</em></span>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="tilt" id="tilt">
+          <div class="hw" id="hw"></div>
+          <div class="window"><div class="bar"><i></i><i></i><i></i></div><img src="img/desktop-download.webp" alt="ساوند لودر على الماك أثناء التنزيل"></div>
+          <div class="phone"><img src="img/phone-playlist.webp" alt="ساوند لودر على الأندرويد"></div>
+          <div class="chip c1"><span class="dot">✓</span> <span class="g">تم</span> &nbsp;14 تراك</div>
+          <div class="chip c2"><span class="dot">♪</span> <span class="ltr">MP3 · 320 kbps</span></div>
+          <div class="chip c3"><span class="dot">👤</span> صفحة الفنان بتقسيمته</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="marquee" aria-hidden="true"><div class="track" id="mq"></div></div>
+
+  <!-- ================= FEATURES ================= -->
+  <section id="features">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">ليه ساوند لودر؟</span>
+        <h2>كل اللي محتاجه عشان تنزّل <span class="grad-text">صح</span></h2>
+        <p>مش مجرد زرار تنزيل — أداة متظبطة لكل التفاصيل اللي بتفرق معاك.</p>
+      </div>
+      <div class="feats">
+        <div class="feat big reveal">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0"/></svg></div>
+          <h3>صفحة الفنان كاملة، بتقسيمته</h3>
+          <p>حط رابط أي فنان، وهتلاقي تراكاته وألبوماته وبلاي ليستاته متقسمة زي صفحته بالظبط. اختار اللي عاوزه، وهيتحفظ في فولدرات بنفس الترتيب.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <h3>7 صيغ</h3>
+          <p>MP3 بجودتين، M4A، OPUS، FLAC، WAV، أو الملف الأصلي من غير تحويل.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h6"/><path d="m16 15 2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>اختار اللي عاوزه</h3>
+          <p>الكل، أو تراكات معينة. دوّر بالاسم، ورتّب بالأكثر استماعًا أو بالمدة.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+          <h3>اسمع قبل ما تنزّل</h3>
+          <p>دوس على غلاف أي تراك وهتسمع معاينة من غير ما تخرج من التطبيق.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></div>
+          <h3>الغلاف والبيانات جوه الملف</h3>
+          <p>صورة الغلاف، اسم الفنان، الألبوم، ورقم التراك — فيظهر حلو في أي مشغّل.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <h3>من غير تكرار</h3>
+          <p>اللي نزّلته قبل كده بيتخطّى لوحده، حتى لو موجود في ألبوم وفي التراكات.</p>
+        </div>
+        <div class="feat reveal">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div>
+          <h3>سريع</h3>
+          <p>لحد 4 تراكات في نفس الوقت، مع موجة صوت بتتملي قدامك وإنت مستني.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOWCASE ================= -->
+  <section style="padding-top:20px">
+    <div class="wrap show">
+      <div class="shot reveal"><img src="img/desktop-artist.webp" alt="صفحة فنان في ساوند لودر" loading="lazy"></div>
+      <div class="reveal">
+        <span class="eyebrow">صفحات الفنانين</span>
+        <h2>الفنان كله… <span class="grad-text">في ضغطة</span></h2>
+        <p>تابات للتراكات والألبومات والبلاي ليستات، وكل ألبوم في كارت لوحده تقدر تعلّم عليه كله أو تختار منه.</p>
+        <ul class="ticks">
+          <li>عدد المتابعين، وعلامة التوثيق، ونبذة عن الفنان</li>
+          <li>اختيار جزئي من أي ألبوم، والعدّاد بيعرف إنت محدد كام</li>
+          <li>فولدر <span class="ltr">الفنان/ألبومات/اسم الألبوم</span> بيتعمل لوحده</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:20px">
+    <div class="wrap show rev">
+      <div class="shot reveal"><img src="img/desktop-home.webp" alt="الصفحة الرئيسية لساوند لودر" loading="lazy"></div>
+      <div class="reveal">
+        <span class="eyebrow">إعدادات على مزاجك</span>
+        <h2>إنت اللي <span class="grad-text">بتحدد</span> شكل مكتبتك</h2>
+        <p>كل الإعدادات قدامك ومحفوظة: الصيغة، مكان الحفظ، التنظيم، وشكل اسم الملف — ومعاها مثال حي بيوريك الملف هيتحفظ إزاي قبل ما تنزّل.</p>
+        <ul class="ticks">
+          <li>ترقيم الملفات بنفس ترتيب البلاي ليست</li>
+          <li>اسم الملف: «اسم التراك» أو «الفنان - اسم التراك»</li>
+          <li>آخر الروابط محفوظة ترجعلها بضغطة</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIVE DEMO ================= -->
+  <section id="how-demo" style="padding-top:40px">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">شوفه وهو شغال</span>
+        <h2>موجة الصوت بتتملي… <span class="grad-text">والتراك بيتنزل</span></h2>
+      </div>
+      <div class="demo reveal" id="demo"></div>
+    </div>
+  </section>
+
+  <!-- ================= HOW ================= -->
+  <section id="how">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">3 خطوات بس</span>
+        <h2>من الرابط للملف في ثواني</h2>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><div class="n">1</div><h3>الصق الرابط</h3><p>من ساوند كلاود: تراك، بلاي ليست، ألبوم، أو صفحة فنان. على الأندرويد تقدر تشارك الرابط للتطبيق على طول.</p></div>
+        <div class="step reveal"><div class="n">2</div><h3>اختار</h3><p>علّم على التراكات اللي عاوزها، واختار الصيغة والجودة.</p></div>
+        <div class="step reveal"><div class="n">3</div><h3>نزّل</h3><p>الملفات بتتحفظ مترتبة وجواها الغلاف والبيانات، جاهزة لأي مشغّل.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= DOWNLOAD ================= -->
+  <section id="download">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">التنزيل</span>
+        <h2>اختار جهازك</h2>
+        <p>مجاني بالكامل، ومش محتاج تثبّت أي حاجة تانية.</p>
+      </div>
+      <div class="plats">
+        <div class="plat avail reveal">
+          <span class="tag">متاح</span>
+          <div class="pi"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.6-1-2.6-4.1zM13.9 4.9c.7-.9 1.2-2.1 1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.2.1 2.3-.6 3.1-1.5z"/></svg></div>
+          <h3>ماك</h3>
+          <div class="meta">macOS 11 أو أحدث · <span data-size="mac">ملف DMG</span></div>
+          <a class="btn primary" data-dl="mac-as" href="https://github.com/kh-sqary/soundloader/releases">Apple Silicon (M1 وما بعده)</a>
+          <div class="alt">ماك أقدم؟ <a data-dl="mac-intel" href="https://github.com/kh-sqary/soundloader/releases">نسخة Intel</a></div>
+        </div>
+        <div class="plat avail reveal">
+          <span class="tag">متاح</span>
+          <div class="pi"><svg width="30" height="30" viewBox="0 0 24 24" fill="#3ddc84"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18h22a10.78 10.78 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg></div>
+          <h3>أندرويد</h3>
+          <div class="meta">Android 10 أو أحدث · <span data-size="android">ملف APK</span></div>
+          <a class="btn primary" data-dl="android" href="https://github.com/kh-sqary/soundloader/releases">نزّل الـ APK</a>
+          <div class="alt">موبايل قديم؟ <a data-dl="android-32" href="https://github.com/kh-sqary/soundloader/releases">نسخة 32-bit</a></div>
+        </div>
+        <div class="plat soon-c reveal">
+          <span class="tag">قريبًا</span>
+          <div class="pi"><svg width="28" height="28" viewBox="0 0 24 24" fill="#5aa9ff"><path d="M3 5.5 10 4.5v7H3zM11 4.4 21 3v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg></div>
+          <h3>ويندوز</h3>
+          <div class="meta">بنشتغل عليه دلوقتي.</div>
+          <span class="btn" aria-disabled="true">قريبًا</span>
+        </div>
+        <div class="plat soon-c reveal">
+          <span class="tag">قريبًا</span>
+          <div class="pi"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>
+          <h3>آيفون</h3>
+          <div class="meta">بنشتغل عليه دلوقتي.</div>
+          <span class="btn" aria-disabled="true">قريبًا</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">أسئلة شائعة</span>
+        <h2>عندك سؤال؟</h2>
+      </div>
+      <div class="faq">
+        <details class="reveal"><summary>هو مجاني فعلًا؟</summary><div class="a">أيوه، مجاني بالكامل ومن غير إعلانات.</div></details>
+        <details class="reveal"><summary>الماك بيقول إنه مش قادر يتحقق من التطبيق، أعمل إيه؟</summary><div class="a">ده طبيعي مع التطبيقات اللي بتتنزل من برا الـ App Store، وبتعمله مرة واحدة بس:
+          <ol><li>افتح التطبيق مرة، وهيطلعلك التحذير. دوس Done.</li><li>روح System Settings ← Privacy &amp; Security.</li><li>انزل لتحت، هتلاقي «ساوند لودر» واتجنبه زرار <b>Open Anyway</b>. دوس عليه وأكّد.</li></ol></div></details>
+        <details class="reveal"><summary>إزاي أثبّته على الأندرويد؟</summary><div class="a">نزّل ملف الـ APK وافتحه. أول مرة هيطلب منك تسمح بتثبيت التطبيقات من المتصفح أو مدير الملفات — اسمحله، وبعدين دوس Install.</div></details>
+        <details class="reveal"><summary>الملفات بتتحفظ فين؟</summary><div class="a">على الماك: في الفولدر اللي تختاره (الافتراضي Music/SoundCloud). على الأندرويد: في فولدر <span class="ltr">Music/SoundLoader</span>، فبتظهر في أي مشغّل موسيقى على الموبايل.</div></details>
+        <details class="reveal"><summary>الجودة بتبقى قد إيه؟</summary><div class="a">ساوند لودر بينزّل أعلى جودة متاحة للعامة على ساوند كلاود، وأغلب التراكات هناك بتتذاع بحوالي 128 kbps. لما تختار صيغة أعلى زي MP3 320 أو FLAC، الملف بيحافظ على الجودة الموجودة من غير ما يخسر منها، بس مش هيزوّد عليها.</div></details>
+        <details class="reveal"><summary>هل ده قانوني؟</summary><div class="a">ساوند لودر مخصص للاستخدام الشخصي وللمحتوى المسموح بتنزيله، زي التراكات اللي الفنان فاتح تحميلها، أو المحتوى اللي ليك حق فيه. احترم حقوق الفنانين وشروط ساوند كلاود.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FINAL ================= -->
+  <section style="padding-top:20px">
+    <div class="wrap">
+      <div class="final reveal">
+        <h2>جاهز تبني <span class="grad-text">مكتبتك</span>؟</h2>
+        <p>نزّل ساوند لودر دلوقتي — للماك والأندرويد.</p>
+        <div class="cta">
+          <a class="btn primary" data-dl="mac" href="https://github.com/kh-sqary/soundloader/releases"><span class="stack">نزّل للماك<small data-mac-label>Apple Silicon و Intel</small></span></a>
+          <a class="btn ghost" data-dl="android" href="https://github.com/kh-sqary/soundloader/releases"><span class="stack">نزّل للأندرويد<small>ملف APK</small></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><img src="img/icon.png" alt="">ساوند لودر</div>
+    <div class="note">للاستخدام الشخصي وللمحتوى المسموح بتنزيله فقط. ساوند لودر مش تابع لساوند كلاود ولا مرتبط بيها.</div>
+    <a href="https://github.com/kh-sqary/soundloader" target="_blank" rel="noopener">الكود على GitHub ↗</a>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#ff9a0d"/><stop offset=".6" stop-color="#ff5500"/><stop offset="1" stop-color="#ed2914"/></linearGradient></defs></svg>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const REPO = "kh-sqary/soundloader";
+
+/* headline words stagger */
+$$("#h1 .w").forEach((w, i) => w.style.animationDelay = (0.15 + i * 0.12) + "s");
+
+/* nav shadow */
+addEventListener("scroll", () => $("#nav").classList.toggle("scrolled", scrollY > 20), {passive: true});
+
+/* hero waveform */
+(() => {
+  const hw = $("#hw"); let h = "";
+  for (let i = 0; i < 48; i++) h += `<i style="height:${30 + Math.round(80 * Math.abs(Math.sin(i * .45) * Math.cos(i * .13)))}px;animation-delay:${(i * .06).toFixed(2)}s"></i>`;
+  hw.innerHTML = h;
+})();
+
+/* mouse tilt on hero */
+(() => {
+  const st = $("#stage"), t = $("#tilt");
+  if (matchMedia("(hover:hover)").matches) {
+    st.addEventListener("mousemove", e => {
+      const r = st.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      t.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg)`;
+    });
+    st.addEventListener("mouseleave", () => t.style.transform = "");
+  }
+})();
+
+/* marquee */
+(() => {
+  const items = [["MP3", "320 kbps"], ["MP3", "V0"], ["M4A", "AAC 256"], ["OPUS", "أصغر حجم"], ["FLAC", "بدون فقد"], ["WAV", "بدون ضغط"], ["الأصلي", "من غير تحويل"], ["صفحات الفنانين", "بتقسيمتها"], ["أغلفة", "جوه الملف"]];
+  const one = items.map(([a, b]) => `<span>${a} <small>${b}</small></span>`).join("");
+  $("#mq").innerHTML = one + one;
+})();
+
+/* reveal on scroll */
+(() => {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .15});
+  $$(".reveal,.step").forEach((el, i) => { el.style.transitionDelay = (el.closest(".feats,.plats,.faq,.steps") ? (i % 4) * .08 : 0) + "s"; io.observe(el); });
+})();
+
+/* feature card glow follows mouse */
+$$(".feat").forEach(c => c.addEventListener("mousemove", e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
+}));
+
+/* live demo */
+(() => {
+  const tracks = [
+    ["يا ابن الإسلام", "نداء وحداء 3", "#ff9a0d", "#8b2bff"],
+    ["أرض الأندلس", "نداء وحداء", "#00c2a8", "#1b4dff"],
+    ["خذوا قلبًا", "سلسلة نداء وحداء", "#ff3d6e", "#ffb800"],
+    ["العالم الحيران", "نداء وحداء", "#4facfe", "#00f2fe"],
+  ];
+  function wave(seed) {
+    let x = seed * 9301 + 49297, d = "", prev = .5;
+    const r = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 70; i++) { const env = .55 + .45 * Math.sin(i / 70 * Math.PI); let v = (prev * .45 + r() * .55) * env; prev = v; v = Math.max(.12, Math.min(1, v * 1.3)); const h = v * 34; d += `M${i * 4} ${(34 - h) / 2}h2.6v${h}h-2.6z`; }
+    return d;
+  }
+  const demo = $("#demo");
+  demo.innerHTML = tracks.map((t, i) => {
+    const d = wave(i + 3), svg = c => `<svg viewBox="0 0 280 34" preserveAspectRatio="none"><path d="${d}" fill="${c}"/></svg>`;
+    return `<div class="drow" data-i="${i}"><div class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg></div>
+      <div class="art" style="background:linear-gradient(135deg,${t[2]},${t[3]})"></div>
+      <div><b>${t[0]}</b><small>${t[1]}</small></div>
+      <div class="wv">${svg("#34343d")}<div class="fg">${svg("url(#wg)")}</div></div>
+      <div class="st">في الانتظار</div></div>`;
+  }).join("") + `<div class="demo-foot"><span id="dtx">بينزّل…</span><div class="pb"><i id="dpb"></i></div><span id="dpc" class="ltr">0%</span></div>`;
+  const rows = $$(".drow");
+  let cur = 0, pct = 0;
+  function tick() {
+    rows.forEach((r, i) => {
+      const fg = r.querySelector(".fg"), st = r.querySelector(".st");
+      if (i < cur) { fg.style.width = "100%"; st.textContent = "✓ تم"; st.className = "st ok"; r.classList.remove("on"); }
+      else if (i === cur) { fg.style.width = pct + "%"; st.textContent = pct >= 100 ? "بيحوّل…" : Math.round(pct) + "%"; st.className = "st dl"; r.classList.add("on"); }
+      else { fg.style.width = "0"; st.textContent = "في الانتظار"; st.className = "st"; r.classList.remove("on"); }
+    });
+    const total = Math.round(((cur + Math.min(pct, 100) / 100) / rows.length) * 100);
+    $("#dpb").style.width = total + "%"; $("#dpc").textContent = total + "%";
+    $("#dtx").textContent = cur >= rows.length ? "خلص التنزيل 🎉" : `بينزّل… ${cur} من ${rows.length}`;
+    pct += 3 + Math.random() * 5;
+    if (pct > 112) { cur++; pct = 0; }
+    if (cur > rows.length + 1) { cur = 0; pct = 0; }
+    setTimeout(tick, cur >= rows.length ? 900 : 90);
+  }
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { tick(); io.disconnect(); } });
+  io.observe(demo);
+})();
+
+/* real download links from the latest GitHub releases */
+(async () => {
+  const fmt = b => (b / 1048576).toFixed(0) + " ميجا";
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=30`);
+    const rel = await r.json();
+    const mac = rel.find(x => x.tag_name.startsWith("mac-v") && x.assets.length);
+    const and = rel.find(x => x.tag_name.startsWith("android-v") && x.assets.length);
+    const pick = (re, list) => (list || []).find(a => re.test(a.name));
+    const as = mac && pick(/apple-silicon/, mac.assets), intel = mac && pick(/intel/, mac.assets);
+    const a64 = and && pick(/arm64/, and.assets), a32 = and && pick(/arm32/, and.assets);
+
+    // Apple Silicon ولا Intel؟ (تخمين من كارت الشاشة)
+    let isIntel = false;
+    try { const gl = document.createElement("canvas").getContext("webgl"); const ext = gl.getExtension("WEBGL_debug_renderer_info"); isIntel = /intel/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)); } catch (e) {}
+    const macBest = isIntel ? (intel || as) : (as || intel);
+
+    const set = (sel, asset) => { if (asset) $$(`[data-dl="${sel}"]`).forEach(a => a.href = asset.browser_download_url); };
+    set("mac", macBest); set("mac-as", as); set("mac-intel", intel); set("android", a64); set("android-32", a32);
+    if (macBest) $$("[data-mac-label]").forEach(s => s.textContent = (macBest === intel ? "Intel" : "Apple Silicon") + " · " + fmt(macBest.size));
+    if (as) $$('[data-size="mac"]').forEach(s => s.textContent = "DMG · " + fmt(as.size));
+    if (a64) $$('[data-size="android"]').forEach(s => s.textContent = "APK · " + fmt(a64.size));
+    if (/android/i.test(navigator.userAgent)) { const b = $(".hero .cta"); b.insertBefore(b.children[1], b.children[0]); b.children[0].classList.replace("ghost", "primary"); b.children[1].classList.replace("primary", "ghost"); }
+  } catch (e) { /* الروابط بتفضل لصفحة الإصدارات */ }
+})();
+</script>
+</body>
+</html>
