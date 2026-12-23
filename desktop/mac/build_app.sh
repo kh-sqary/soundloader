@@ -74,12 +74,16 @@ du -sh "$DIST/stage/$APPN"
 echo "::endgroup::"
 
 echo "::group::dmg"
-ln -s /Applications "$DIST/stage/Applications"
 NAME="SoundLoader-mac-$VERSION-$([ "$ARCH" = arm64 ] && echo apple-silicon || echo intel).dmg"
+# خلفية بالخطوات (عادية + Retina في ملف tiff واحد)
+BG="$DIST/background.tiff"
+tiffutil -cathidpicheck "$ROOT/desktop/mac/dmg/background.png" "$ROOT/desktop/mac/dmg/background@2x.png" -out "$BG"
+python3 -m venv "$DIST/dmgvenv" && "$DIST/dmgvenv/bin/pip" install -q "dmgbuild==1.6.5"
 # hdiutil ساعات بيقول "Resource busy" على أجهزة GitHub — نحاول كذا مرة
 for i in 1 2 3 4 5 6; do
-  if hdiutil create -volname "ساوند لودر" -srcfolder "$DIST/stage" -fs HFS+ -ov -format ULMO "$DIST/$NAME" >/dev/null; then break; fi
-  echo "hdiutil failed (try $i), retrying…"; sleep $((i*5))
+  if "$DIST/dmgvenv/bin/dmgbuild" -s "$ROOT/desktop/mac/dmg/settings.py" \
+       -D app="$DIST/stage/$APPN" -D bg="$BG" "ساوند لودر" "$DIST/$NAME"; then break; fi
+  echo "dmgbuild failed (try $i), retrying…"; rm -f "$DIST/$NAME"; sleep $((i*5))
   [ "$i" = 6 ] && exit 1
 done
 echo "--- size breakdown ---"
@@ -90,6 +94,8 @@ echo "--- verify app inside the DMG ---"
 MNT="$(mktemp -d)"
 hdiutil attach -nobrowse -readonly -mountpoint "$MNT" "$DIST/$NAME" >/dev/null
 codesign --verify --deep --strict --verbose=2 "$MNT/$APPN"
+ls -la "$MNT" "$MNT/.background" 2>/dev/null || true
+[ -L "$MNT/Applications" ] || { echo "Applications link missing"; exit 1; }
 spctl --assess --type execute -vv "$MNT/$APPN" 2>&1 || true   # هيرفض (مش موثّق) بس المهم مايقولش "damaged"
 hdiutil detach "$MNT" >/dev/null
 echo "DMG=$DIST/$NAME" >> "${GITHUB_ENV:-/dev/null}"

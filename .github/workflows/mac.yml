@@ -61,7 +61,11 @@ jobs:
             **أجهزة M1 / M2 / M3 / M4 (Apple Silicon):** نزّل `apple-silicon`.
             **أجهزة Intel الأقدم:** نزّل `intel`.
 
-            افتح الملف واسحب «ساوند لودر» على فولدر Applications.
-            أول مرة: لو الماك قال إنه مش قادر يتحقق من التطبيق، روح System Settings ← Privacy & Security ← وانزل لتحت ودوس **Open Anyway**.
+            **التثبيت (أول مرة بس):**
+            1. افتح الملف واسحب «ساوند لودر» على فولدر Applications.
+            2. افتح التطبيق — الماك هيقول **Not Opened**، دوس **Done** (مش Move to Trash).
+            3. روح System Settings ← Privacy & Security ← انزل لتحت ودوس **Open Anyway** واكتب الباسورد.
+
+            بعد كده التطبيق هيفتح على طول.
           files: out/*.dmg
           make_latest: false
