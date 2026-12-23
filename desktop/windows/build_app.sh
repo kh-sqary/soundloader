@@ -60,6 +60,7 @@ echo "::group::installer"
 ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
 [ -x "$ISCC" ] || { choco install innosetup -y --no-progress >/dev/null; }
 MSYS2_ARG_CONV_EXCL="*" "$ISCC" -Q "-DAppVer=$VERSION" "-DSrc=$(cygpath -w "$S")" "-DOut=$(cygpath -w "$DIST")" "$(cygpath -w "$ROOT/desktop/windows/SoundLoader.iss")"
-ls -la "$DIST"/*.exe
-echo "SETUP=$(ls "$DIST"/*.exe)" >> "${GITHUB_ENV:-/dev/null}"
+rm -f "$DIST/rcedit.exe"
+SETUP="$(ls "$DIST"/SoundLoader-windows-*-setup.exe)"; ls -la "$SETUP"
+echo "SETUP=$(cygpath -w "$SETUP")" >> "${GITHUB_ENV:-/dev/null}"
 echo "::endgroup::"
