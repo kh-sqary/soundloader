@@ -263,8 +263,10 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
 .cmd button{flex:none;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--grad);color:#fff;font-weight:700;font-family:inherit;cursor:pointer;font-size:14px}
 .cmd button.done{background:var(--ok)}
 .ibox .alt2{margin-top:6px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
-.shot{display:block;margin-top:12px;width:min(260px,100%);height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.45)}
-.shot.wide{width:100%}
+.vid{position:relative;max-width:1100px;margin:0 auto;border-radius:24px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 80px rgba(255,85,0,.12);background:#0b0b0d}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.mshot{display:block;margin-top:12px;width:min(260px,100%);height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.mshot.wide{width:100%}
 .ibox .fast{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;color:var(--text2);font-size:14.5px}
 .ibox .fast summary{cursor:pointer;color:var(--muted);font-weight:600}
 .ibox .fast[open] summary{margin-bottom:10px}
@@ -321,7 +323,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
   <a class="brand" href="#top"><img src="img/icon.png" alt="">ساوند لودر</a>
   <div class="links">
     <a href="#features">المميزات</a>
-    <a href="#how">إزاي بيشتغل</a>
+    <a href="#video">إزاي بيشتغل</a>
     <a href="#download">التنزيل</a>
     <a href="#faq">أسئلة</a>
     <a href="#bara">تنبيه</a>
@@ -453,6 +455,17 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
   </section>
 
   <!-- ================= LIVE DEMO ================= -->
+  <!-- ================= VIDEO ================= -->
+  <section id="video" style="padding-top:40px">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">فيديو أقل من دقيقة</span>
+        <h2>إزاي تستخدم <span class="grad-text">ساوند لودر</span></h2>
+      </div>
+      <div class="vid reveal"><video controls playsinline preload="metadata" poster="video/poster.webp" src="video/soundloader.mp4"></video></div>
+    </div>
+  </section>
+
   <section id="how-demo" style="padding-top:40px">
     <div class="wrap">
       <div class="head reveal">
@@ -601,9 +614,9 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
     <p class="sub">أول مرة بس هتعمل ٣ خطوات صغيرين، وبعد كده التطبيق هيفتح على طول.</p>
     <div class="istep"><div class="num">1</div><div class="tx"><b>افتح الملف واسحب التطبيق لـ Applications</b><span>افتح ملف الـ DMG اللي نزل من Downloads، واسحب أيقونة «ساوند لودر» وسيبها على فولدر Applications.</span></div></div>
     <div class="istep"><div class="num">2</div><div class="tx"><b>افتح التطبيق ودوس Done</b><span>الماك هيقولك <bdi>Not Opened</bdi> — ده طبيعي لأي تطبيق من برّه الـ App Store. دوس <b style="display:inline">Done</b>، مش Move to Trash.</span>
-      <img class="shot" src="img/mac-step2.webp" alt="رسالة Not Opened وزرار Done" width="488" height="510" loading="lazy"></div></div>
+      <img class="mshot" src="img/mac-step2.webp" alt="رسالة Not Opened وزرار Done" width="488" height="510" loading="lazy"></div></div>
     <div class="istep"><div class="num">3</div><div class="tx"><b>اسمح بيه من الإعدادات</b><span>افتح <bdi>System Settings</bdi> ← <bdi>Privacy &amp; Security</bdi>، وانزل لآخر الصفحة، ودوس <b style="display:inline;white-space:nowrap">Open Anyway</b> واكتب باسورد الماك.</span>
-      <img class="shot wide" src="img/mac-step3.webp" alt="زرار Open Anyway في إعدادات Privacy &amp; Security" width="798" height="486" loading="lazy"></div></div>
+      <img class="mshot wide" src="img/mac-step3.webp" alt="زرار Open Anyway في إعدادات Privacy &amp; Security" width="798" height="486" loading="lazy"></div></div>
     <div class="istep"><div class="num">✓</div><div class="tx"><b>خلاص 🎉</b><span>من دلوقتي «ساوند لودر» هيفتح على طول من Applications أو Launchpad.</span></div></div>
     <div class="alt2">التحميل ما بدأش؟ نزّل يدوي: <a data-dl="mac-as" href="https://github.com/kh-sqary/soundloader/releases">Apple Silicon (M1/M2/M3/M4)</a> · <a data-dl="mac-intel" href="https://github.com/kh-sqary/soundloader/releases">Intel</a></div>
     <details class="fast"><summary>بتعرف تستخدم الـ Terminal؟ فيه طريقة أسرع من غير الإعدادات</summary>
