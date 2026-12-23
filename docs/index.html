@@ -263,6 +263,11 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
 .cmd button{flex:none;height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--grad);color:#fff;font-weight:700;font-family:inherit;cursor:pointer;font-size:14px}
 .cmd button.done{background:var(--ok)}
 .ibox .alt2{margin-top:6px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+.shot{display:block;margin-top:12px;width:min(260px,100%);height:auto;border-radius:16px;border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.shot.wide{width:100%}
+.ibox .fast{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:12px 16px;color:var(--text2);font-size:14.5px}
+.ibox .fast summary{cursor:pointer;color:var(--muted);font-weight:600}
+.ibox .fast[open] summary{margin-bottom:10px}
 .ibox .alt2 a{color:var(--o3);text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- responsive */
@@ -487,7 +492,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
           <div class="pi"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.6-1-2.6-4.1zM13.9 4.9c.7-.9 1.2-2.1 1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.2.1 2.3-.6 3.1-1.5z"/></svg></div>
           <h3>ماك</h3>
           <div class="meta">macOS 11 أو أحدث · <span data-size="mac">حوالي 21 ميجا</span></div>
-          <a class="btn primary" data-dl="mac" href="https://github.com/kh-sqary/soundloader/releases">ثبّت بأمر واحد</a>
+          <a class="btn primary" data-dl="mac" href="https://github.com/kh-sqary/soundloader/releases">نزّل للماك</a>
           <div class="alt">بيختار نسخة Apple Silicon أو Intel لوحده</div>
         </div>
         <div class="plat avail reveal">
@@ -525,7 +530,7 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
       </div>
       <div class="faq">
         <details class="reveal"><summary>هو مجاني فعلًا؟</summary><div class="a">أيوه، مجاني بالكامل ومن غير إعلانات.</div></details>
-        <details class="reveal"><summary>ليه التثبيت على الماك بأمر في الـ Terminal؟</summary><div class="a">عشان التطبيق يفتح على طول من غير أي تحذيرات. الماك بيوقّف التطبيقات اللي بتتنزل من المتصفح لو مش متسجّلة عند أبل، وبيطلب منك تسمح بيها من الإعدادات. التثبيت بالأمر بيتخطّى الخطوة دي، وكمان بيختار النسخة المناسبة لجهازك (Apple Silicon أو Intel) لوحده. ولو حبيت الطريقة العادية، فيه رابط لملف DMG تحت الأمر.</div></details>
+        <details class="reveal"><summary>الماك قال إن التطبيق Not Opened، أعمل إيه؟</summary><div class="a">ده طبيعي مع أي تطبيق بيتنزّل من برّه الـ App Store ومش متسجّل عند أبل، ومعناه إن الماك عاوز إذنك مرة واحدة بس. دوس Done (مش Move to Trash)، وبعدين افتح System Settings ← Privacy &amp; Security، وانزل لآخر الصفحة ودوس Open Anyway واكتب باسورد الماك. بعد كده التطبيق هيفتح على طول ومش هيسألك تاني.</div></details>
         <details class="reveal"><summary>إزاي أثبّته على الأندرويد؟</summary><div class="a">نزّل ملف الـ APK وافتحه. أول مرة هيطلب منك تسمح بتثبيت التطبيقات من المتصفح أو مدير الملفات — اسمحله، وبعدين دوس Install.</div></details>
         <details class="reveal"><summary>الملفات بتتحفظ فين؟</summary><div class="a">على الماك: في الفولدر اللي تختاره (الافتراضي Music/SoundCloud). على الأندرويد: في فولدر <span class="ltr">Music/SoundLoader</span>، فبتظهر في أي مشغّل موسيقى على الموبايل.</div></details>
         <details class="reveal"><summary>الجودة بتبقى قد إيه؟</summary><div class="a">ساوند لودر بينزّل أعلى جودة متاحة للعامة على ساوند كلاود، وأغلب التراكات هناك بتتذاع بحوالي 128 kbps. لما تختار صيغة أعلى زي MP3 320 أو FLAC، الملف بيحافظ على الجودة الموجودة من غير ما يخسر منها، بس مش هيزوّد عليها.</div></details>
@@ -592,12 +597,19 @@ kbd{display:inline-block;min-width:26px;padding:2px 8px;border-radius:7px;backgr
 <div class="imodal" id="macModal" role="dialog" aria-modal="true" aria-labelledby="macTitle">
   <div class="ibox">
     <button class="x" id="macClose" aria-label="قفل">✕</button>
-    <h3 id="macTitle">تثبيت ساوند لودر على الماك</h3>
-    <p class="sub" id="macSub">✓ أمر التثبيت اتنسخ خلاص — فاضل خطوتين بس.</p>
-    <div class="istep"><div class="num">1</div><div class="tx"><b>افتح الـ Terminal</b><span>دوس <kbd>⌘</kbd> + <kbd>Space</kbd> واكتب <b style="display:inline">Terminal</b> ودوس <kbd>Enter</kbd></span></div></div>
-    <div class="istep"><div class="num">2</div><div class="tx"><b>الصق ودوس Enter</b><span>دوس <kbd>⌘</kbd> + <kbd>V</kbd> وبعدين <kbd>Enter</kbd> — والتطبيق هيتثبّت ويفتح لوحده 🎉</span>
-      <div class="cmd"><code id="macCmd">curl -fsSL https://kh-sqary.github.io/soundloader/install.sh | bash</code><button id="copyCmd">نسخ تاني</button></div></div></div>
-    <div class="alt2">تفضّل الطريقة العادية؟ <a data-dl="mac-dmg" href="https://github.com/kh-sqary/soundloader/releases">نزّل ملف DMG</a> — بس الماك هيطلب منك تسمح بيه من الإعدادات أول مرة.</div>
+    <h3 id="macTitle">التحميل بدأ ⬇️</h3>
+    <p class="sub">أول مرة بس هتعمل ٣ خطوات صغيرين، وبعد كده التطبيق هيفتح على طول.</p>
+    <div class="istep"><div class="num">1</div><div class="tx"><b>افتح الملف واسحب التطبيق لـ Applications</b><span>افتح ملف الـ DMG اللي نزل من Downloads، واسحب أيقونة «ساوند لودر» وسيبها على فولدر Applications.</span></div></div>
+    <div class="istep"><div class="num">2</div><div class="tx"><b>افتح التطبيق ودوس Done</b><span>الماك هيقولك <bdi>Not Opened</bdi> — ده طبيعي لأي تطبيق من برّه الـ App Store. دوس <b style="display:inline">Done</b>، مش Move to Trash.</span>
+      <img class="shot" src="img/mac-step2.webp" alt="رسالة Not Opened وزرار Done" width="488" height="510" loading="lazy"></div></div>
+    <div class="istep"><div class="num">3</div><div class="tx"><b>اسمح بيه من الإعدادات</b><span>افتح <bdi>System Settings</bdi> ← <bdi>Privacy &amp; Security</bdi>، وانزل لآخر الصفحة، ودوس <b style="display:inline;white-space:nowrap">Open Anyway</b> واكتب باسورد الماك.</span>
+      <img class="shot wide" src="img/mac-step3.webp" alt="زرار Open Anyway في إعدادات Privacy &amp; Security" width="798" height="486" loading="lazy"></div></div>
+    <div class="istep"><div class="num">✓</div><div class="tx"><b>خلاص 🎉</b><span>من دلوقتي «ساوند لودر» هيفتح على طول من Applications أو Launchpad.</span></div></div>
+    <div class="alt2">التحميل ما بدأش؟ نزّل يدوي: <a data-dl="mac-as" href="https://github.com/kh-sqary/soundloader/releases">Apple Silicon (M1/M2/M3/M4)</a> · <a data-dl="mac-intel" href="https://github.com/kh-sqary/soundloader/releases">Intel</a></div>
+    <details class="fast"><summary>بتعرف تستخدم الـ Terminal؟ فيه طريقة أسرع من غير الإعدادات</summary>
+      <span>افتح Terminal، والصق الأمر ده ودوس Enter — هيثبّت التطبيق ويفتحه على طول:</span>
+      <div class="cmd"><code id="macCmd">curl -fsSL https://kh-sqary.github.io/soundloader/install.sh | bash</code><button id="copyCmd">نسخ</button></div>
+    </details>
   </div>
 </div>
 
@@ -636,28 +648,26 @@ const REPO = "kh-sqary/soundloader";
 })();
 
 
-/* زرار الماك: تثبيت بأمر واحد */
+/* زرار الماك: التحميل يبدأ + شباك خطوات أول تشغيل */
 (() => {
   const m = $("#macModal");
-  const copy = async () => {
-    const t = $("#macCmd").textContent;
-    try { await navigator.clipboard.writeText(t); return true; }
-    catch (e) { try { const r = document.createRange(); r.selectNodeContents($("#macCmd")); getSelection().removeAllRanges(); getSelection().addRange(r); return document.execCommand("copy"); } catch (_) { return false; } }
-  };
-  const open = async e => {
-    e.preventDefault(); m.classList.add("on"); document.body.classList.add("locked");
-    const ok = await copy();
-    $("#macSub").textContent = ok ? "✓ أمر التثبيت اتنسخ خلاص — فاضل خطوتين بس." : "دوس «نسخ» تحت عشان تنسخ أمر التثبيت، وبعدين خطوتين بس.";
+  const open = e => {
+    const a = e.currentTarget;
+    if (!/\.dmg$/i.test(a.href)) e.preventDefault();   // لو الرابط لسه صفحة الإصدارات، خلّيك هنا ووريه الروابط
+    m.classList.add("on"); document.body.classList.add("locked"); m.querySelector(".ibox").scrollTop = 0;
+    $("#macTitle").textContent = /\.dmg$/i.test(a.href) ? "التحميل بدأ ⬇️" : "نزّل ساوند لودر للماك";
   };
   const close = () => { m.classList.remove("on"); document.body.classList.remove("locked"); };
-  $$('[data-dl="mac"],[data-dl="mac-as"],[data-dl="mac-intel"]').forEach(a => a.addEventListener("click", open));
+  $$('[data-dl="mac"]').forEach(a => a.addEventListener("click", open));
   $("#macClose").onclick = close;
   m.addEventListener("click", e => { if (e.target === m) close(); });
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   $("#copyCmd").onclick = async () => {
-    const b = $("#copyCmd"); await copy();
+    const b = $("#copyCmd"), t = $("#macCmd").textContent;
+    try { await navigator.clipboard.writeText(t); }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($("#macCmd")); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); }
     b.textContent = "✓ اتنسخ"; b.classList.add("done");
-    setTimeout(() => { b.textContent = "نسخ تاني"; b.classList.remove("done"); }, 2200);
+    setTimeout(() => { b.textContent = "نسخ"; b.classList.remove("done"); }, 2200);
   };
 })();
 
