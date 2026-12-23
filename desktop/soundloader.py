@@ -55,7 +55,19 @@ for _old in (os.path.join(APP_DIR, "settings.json"),
         except Exception:
             pass
 # النسخة المستقلة (فيها Python جوه التطبيق): المكتبات جاهزة، وyt-dlp بيتحدّث لوحده في DATA_DIR/pylib
-BUNDLED = os.environ.get("SOUNDLOADER_BUNDLED") == "1"
+BUNDLED = os.environ.get("SOUNDLOADER_BUNDLED") == "1" or (
+    os.name == "nt" and os.path.exists(os.path.join(APP_DIR, "..", "python", "python.exe")))
+if os.name == "nt" and (sys.stdout is None or sys.stderr is None):
+    # pythonw مافيهوش كونسول — نكتب السجل في ملف
+    try:
+        _logd = os.path.join(os.environ.get("LOCALAPPDATA", DATA_DIR), "SoundLoader")
+        os.makedirs(_logd, exist_ok=True)
+        _logf = open(os.path.join(_logd, "SoundLoader.log"), "a", encoding="utf-8", buffering=1)
+        sys.stdout = sys.stderr = _logf
+        print("=====", time.strftime("%Y-%m-%d %H:%M:%S"), sys.executable)
+    except Exception:
+        pass
+NO_WINDOW = 0x08000000 if os.name == "nt" else 0   # CREATE_NO_WINDOW: من غير ما يفتح شباك أسود
 PYLIB = os.path.join(DATA_DIR, "pylib")
 if BUNDLED and os.path.isdir(os.path.join(PYLIB, "yt_dlp")):
     sys.path.insert(0, PYLIB)
@@ -63,6 +75,8 @@ BUNDLED_FFMPEG = os.path.normpath(os.path.join(APP_DIR, "..", "ffmpeg"))
 
 ICON_PATH = next((p for p in (os.path.join(APP_DIR, "AppIcon.icns"),
                               os.path.join(APP_DIR, "..", "AppIcon.icns")) if os.path.exists(p)), None)
+ICO_PATH = next((p for p in (os.path.join(APP_DIR, "AppIcon.ico"),
+                             os.path.join(APP_DIR, "..", "AppIcon.ico")) if os.path.exists(p)), None)
 
 FORMATS = [
     {"id": "mp3_320", "name": "MP3", "q": "320 kbps", "codec": "mp3", "quality": "320",
@@ -190,6 +204,41 @@ def background_updates():
     threading.Thread(target=run, daemon=True).start()
 
 
+def win_clipboard():
+    """نص الحافظة على الويندوز (من غير PowerShell عشان مايفتحش شباك)."""
+    import ctypes
+    from ctypes import wintypes
+    u, k = ctypes.windll.user32, ctypes.windll.kernel32
+    u.GetClipboardData.restype = wintypes.HANDLE
+    k.GlobalLock.restype = ctypes.c_void_p
+    k.GlobalLock.argtypes = [wintypes.HANDLE]
+    k.GlobalUnlock.argtypes = [wintypes.HANDLE]
+    if not u.OpenClipboard(None):
+        return ""
+    try:
+        h = u.GetClipboardData(13)  # CF_UNICODETEXT
+        if not h:
+            return ""
+        p = k.GlobalLock(h)
+        try:
+            return ctypes.wstring_at(p) if p else ""
+        finally:
+            k.GlobalUnlock(h)
+    finally:
+        u.CloseClipboard()
+
+
+def win_branding():
+    """أيقونة واسم التطبيق في شريط المهام بدل Python."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Khaled.SoundLoader")
+    except Exception:
+        pass
+
+
 WINDOW = None
 LOCK_PATH = os.path.join(DATA_DIR, "instance.json")
 
@@ -276,7 +325,7 @@ def fix_ssl_certs():
 
 
 def ffmpeg_dir():
-    if os.path.exists(os.path.join(BUNDLED_FFMPEG, "ffmpeg")):
+    if os.path.exists(os.path.join(BUNDLED_FFMPEG, "ffmpeg.exe" if os.name == "nt" else "ffmpeg")):
         return BUNDLED_FFMPEG
     if shutil.which("ffmpeg"):
         return None
@@ -471,6 +520,11 @@ class App:
                           f'default location (POSIX file "{loc}"))')
                 r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
                 path = r.stdout.strip() or None
+            elif os.name == "nt" and WINDOW is not None:
+                import webview
+                res = WINDOW.create_file_dialog(webview.FOLDER_DIALOG,
+                                                directory=current if os.path.isdir(current) else os.path.expanduser("~"))
+                path = (res[0] if isinstance(res, (list, tuple)) else res) if res else None
             else:
                 code = ("import tkinter as t,tkinter.filedialog as f;r=t.Tk();r.withdraw();"
                         "r.attributes('-topmost',1);print(f.askdirectory(initialdir=%r) or '')" % current)
@@ -479,7 +533,7 @@ class App:
         except Exception:
             path = None
         if path:
-            path = path.rstrip("/") if len(path) > 1 else path
+            path = path.rstrip("/\\") if len(path) > 3 else path
         return {"path": path}
 
     def api_open_path(self, path, reveal=False):
@@ -490,7 +544,10 @@ class App:
             if sys.platform == "darwin":
                 subprocess.Popen(["open", "-R", path] if reveal else ["open", path])
             elif os.name == "nt":
-                subprocess.Popen(["explorer", "/select,", path] if reveal else ["explorer", path])
+                if reveal:
+                    subprocess.Popen(f'explorer /select,"{os.path.normpath(path)}"')
+                else:
+                    os.startfile(path)
             else:
                 subprocess.Popen(["xdg-open", os.path.dirname(path) if reveal else path])
         except Exception as ex:
@@ -503,8 +560,7 @@ class App:
             if sys.platform == "darwin":
                 txt = subprocess.run(["pbpaste"], capture_output=True, text=True).stdout
             elif os.name == "nt":
-                txt = subprocess.run(["powershell", "-command", "Get-Clipboard"],
-                                     capture_output=True, text=True).stdout
+                txt = win_clipboard()
             else:
                 txt = subprocess.run(["xclip", "-o", "-selection", "clipboard"],
                                      capture_output=True, text=True).stdout
@@ -970,12 +1026,19 @@ def main():
             import webview
             print("pywebview", getattr(webview, "__version__", "?"))
             mac_branding()
+            win_branding()
             print("branding ok")
             WINDOW = webview.create_window(APP_NAME, url, width=1340, height=880, min_size=(1040, 680),
                                            background_color="#0e0e10")
             WINDOW.events.shown += bring_to_front
             WINDOW.events.loaded += bring_to_front
-            webview.start()
+            if os.name == "nt":
+                try:
+                    webview.start(gui="edgechromium", icon=ICO_PATH)
+                except TypeError:
+                    webview.start(gui="edgechromium")
+            else:
+                webview.start()
             os._exit(0)
         except Exception as ex:
             import traceback

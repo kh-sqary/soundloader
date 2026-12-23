@@ -1,0 +1,77 @@
+name: Windows App
+
+on:
+  push:
+    branches: [main]
+    paths: ["desktop/**", "assets/AppIcon.ico", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ffmpeg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache ffmpeg.exe
+        id: c
+        uses: actions/cache@v4
+        with:
+          path: ffwin
+          key: ffmpeg-win64-audio-${{ hashFiles('desktop/windows/build_ffmpeg.sh') }}
+      - name: Build ffmpeg.exe (mingw cross-compile)
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq mingw-w64 >/dev/null
+          desktop/windows/build_ffmpeg.sh "$GITHUB_WORKSPACE/ffwin"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-win64
+          path: ffwin/ffmpeg.exe
+
+  build:
+    needs: ffmpeg
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-win64
+          path: ffwin
+      - name: Build app + installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: desktop/windows/build_app.sh 2.1.${{ github.run_number }} "$GITHUB_WORKSPACE/ffwin"
+      - name: Install + launch test
+        shell: pwsh
+        run: desktop/windows/smoke_install.ps1 -Setup "${{ env.SETUP }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SoundLoader-windows
+          path: dist/*.exe
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SoundLoader-windows
+          path: out
+      - run: ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: win-v2.1.${{ github.run_number }}
+          name: ساوند لودر للويندوز 2.1.${{ github.run_number }}
+          body: |
+            **ويندوز 10 و 11 (64-bit)**
+
+            1. نزّل ملف `setup.exe` وافتحه.
+            2. لو ظهرت رسالة زرقا **Windows protected your PC**: دوس **More info** وبعدين **Run anyway**.
+            3. دوس Install، والتطبيق هيتفتح، وهتلاقيه في قايمة Start وعلى سطح المكتب.
+          files: out/*.exe
+          make_latest: false

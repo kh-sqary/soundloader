@@ -658,7 +658,7 @@ function stateHTML(st) {
     case "queued": return `<span class="state q">${I.clock} في الانتظار</span>`;
     case "downloading": return `<span class="state dl"><span class="mini-spin"></span> ${st.pct != null ? Math.round(st.pct) + "%" : "بيبدأ"}</span>`;
     case "converting": return `<span class="state cv"><span class="mini-spin"></span> بيحوّل</span>`;
-    case "done": return S.platform === "android" ? `<span class="state ok" style="cursor:default">${I.okc} تم</span>` : `<span class="state ok" data-reveal="1" title="اعرضه في Finder">${I.okc} تم</span>`;
+    case "done": return S.platform === "android" ? `<span class="state ok" style="cursor:default">${I.okc} تم</span>` : `<span class="state ok" data-reveal="1" title="${S.platform === "win32" ? "اعرضه في الفولدر" : "اعرضه في Finder"}">${I.okc} تم</span>`;
     case "failed": return `<span class="state bad" title="${esc(st.error || "")}">${I.x} فشل</span>`;
     case "skipped": return `<span class="state sk" title="اتنزل قبل كده">موجود</span>`;
     case "cancelled": return `<span class="state sk">اتلغى</span>`;
@@ -817,7 +817,7 @@ function updateExample() {
   if (!t) t = {title: "اسم التراك", artist: "الفنان", folder: ["اسم البلاي ليست"], index: 3, numbered: true};
   const folder = s.subfolders ? (t.folder || []) : [];
   let name = (s.numbering && t.numbered && t.index ? String(t.index).padStart(3, "0") + " - " : "") + (s.name_style === "artist_title" ? t.artist + " - " : "") + t.title + "." + ext;
-  const root = S.platform === "android" ? "Music/SoundLoader" : ((s.outdir || "").split("/").filter(Boolean).slice(-1)[0] || "");
+  const root = S.platform === "android" ? "Music/SoundLoader" : ((s.outdir || "").split(/[\\/]/).filter(Boolean).slice(-1)[0] || "");
   ex.innerHTML = `<span class="d">…/${esc(root)}/</span>${folder.map(x => `<span class="d">${esc(x)}/</span>`).join("")}<span class="f">${esc(name)}</span>`;
 }
 let saveT;
