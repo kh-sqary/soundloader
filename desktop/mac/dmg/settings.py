@@ -12,7 +12,7 @@ symlinks = {"Applications": "/Applications"}
 hide_extension = [appname]
 
 background = defines["bg"]  # noqa: F821
-window_rect = ((200, 140), (660, 440))
+window_rect = ((200, 120), (660, 468))  # 440 للمحتوى + 28 لشريط العنوان
 default_view = "icon-view"
 show_status_bar = False
 show_tab_view = False
