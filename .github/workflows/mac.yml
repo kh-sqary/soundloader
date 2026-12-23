@@ -3,7 +3,7 @@ name: Mac App
 on:
   push:
     branches: [main]
-    paths: ["desktop/**", "assets/AppIcon.icns", ".github/workflows/mac.yml"]
+    paths: ["desktop/**", "!desktop/windows/**", "assets/AppIcon.icns", ".github/workflows/mac.yml"]
   workflow_dispatch:
 
 permissions:
